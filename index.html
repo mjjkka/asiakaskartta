@@ -2331,5 +2331,126 @@
     };
 })();
 </script>
+    <!-- ===================================================================== -->
+<!-- LISÄOSA: ASIAKASKORTIN HUOLTOPÄIVÄN JA HUOLTOHISTORIAN VARMISTUS      -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    // 1. Apufunktio: muuntaa minkä tahansa päivämäärän muotoon VVVV-KK-PP
+    function parsiPvmISO(raaka) {
+        if (!raaka || raaka === "-" || raaka === "") return "";
+        const str = String(raaka).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+
+        const fiMatch = str.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+        if (fiMatch) {
+            return `${fiMatch[3]}-${fiMatch[2].padStart(2, '0')}-${fiMatch[1].padStart(2, '0')}`;
+        }
+
+        const d = new Date(str);
+        if (!isNaN(d.getTime()) && d.getFullYear() > 1970) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+        return "";
+    }
+
+    // 2. Apufunktio: muotoilee päivämäärän suomalaiseksi tekstiksi (esim. 12.5.2026)
+    function muotoileSuomiPvm(raaka) {
+        const iso = parsiPvmISO(raaka);
+        if (!iso) return String(raaka || "-");
+        const osat = iso.split('-');
+        return `${parseInt(osat[2], 10)}.${parseInt(osat[1], 10)}.${osat[0]}`;
+    }
+
+    // 3. Etsii asiakkaan tuoreimman huolto- ja KV-päivän myös lokista, jos pääkenttä on tyhjä
+    function haeTuoreinPvm(asiakas, onkoKV) {
+        let ehdokkaat = [];
+
+        const suora = parsiPvmISO(onkoKV ? asiakas.monitoringDate : asiakas.lastService);
+        if (suora) ehdokkaat.push(suora);
+
+        if (Array.isArray(asiakas.huoltoLoki)) {
+            asiakas.huoltoLoki.forEach(entry => {
+                const isKVEntry = entry.muistiinpano && entry.muistiinpano.includes("Käytönvalvonta");
+                if (onkoKV === isKVEntry) {
+                    const p = parsiPvmISO(entry.pvm);
+                    if (p) ehdokkaat.push(p);
+                }
+            });
+        }
+
+        if (ehdokkaat.length === 0) return "";
+        ehdokkaat.sort((a, b) => b.localeCompare(a)); // Tuorein VVVV-KK-PP ensin
+        return ehdokkaat[0];
+    }
+
+    // 4. Varmistettu huoltohistorian piirto
+    window.naytaHuoltoHistoriaVarmasti = function(index) {
+        const a = asiakkaat[index];
+        const listDiv = document.getElementById('history-list');
+        const countSpan = document.getElementById('history-count');
+        const container = document.getElementById('service-history-container');
+
+        if (container) container.style.display = 'block';
+        if (!listDiv) return;
+        listDiv.innerHTML = "";
+
+        if (a && Array.isArray(a.huoltoLoki) && a.huoltoLoki.length > 0) {
+            if (countSpan) countSpan.innerText = `(${a.huoltoLoki.length} kpl)`;
+            const sorted = [...a.huoltoLoki].sort((x, y) => {
+                const px = parsiPvmISO(x.pvm) || "0000-00-00";
+                const py = parsiPvmISO(y.pvm) || "0000-00-00";
+                return py.localeCompare(px);
+            });
+            const canEdit = userPerms ? userPerms.canEdit : true;
+
+            sorted.forEach(entry => {
+                const isKV = entry.muistiinpano && entry.muistiinpano.includes("Käytönvalvonta");
+                const color = isKV ? "#6f42c1" : "#28a745";
+                const origIdx = a.huoltoLoki.indexOf(entry);
+
+                const div = document.createElement('div');
+                div.style.cssText = `border-left:4px solid ${color}; background:white; margin-bottom:6px; padding:8px 26px 8px 8px; border-radius:4px; position:relative; box-shadow:0 1px 2px rgba(0,0,0,0.08);`;
+                div.innerHTML = `
+                    <div style="font-size:11px; color:#666; font-weight:bold;">${escapeHTML(muotoileSuomiPvm(entry.pvm))}</div>
+                    <div style="font-size:12px; color:${color}; font-weight:600; white-space:pre-wrap;">${escapeHTML(entry.muistiinpano || "Huolto kirjattu")}</div>
+                    ${canEdit && typeof poistaLokiMerkinta === 'function' ? `<button onclick="poistaLokiMerkinta(${origIdx})" style="position:absolute; right:5px; top:4px; background:none; border:none; color:#dc3545; cursor:pointer; font-size:18px; font-weight:bold;" title="Poista merkintä">&times;</button>` : ''}
+                `;
+                listDiv.appendChild(div);
+            });
+        } else {
+            if (countSpan) countSpan.innerText = "";
+            listDiv.innerHTML = '<div style="color:#999; font-size:12px; text-align:center; padding:8px;">Ei aikaisempia huoltoja.</div>';
+        }
+    };
+
+    // 5. Koukataan asiakaskortin avaus niin, että päivämäärät ja loki täyttyvät aina
+    const aiempiOpenPanel = window.openPanel;
+    window.openPanel = function(index) {
+        if (typeof aiempiOpenPanel === 'function') {
+            aiempiOpenPanel(index);
+        }
+
+        const a = asiakkaat[index];
+        if (!a) return;
+
+        // Haetaan tuorein huoltopäivä ja KV-päivä (myös lokista)
+        const tuoreHuolto = haeTuoreinPvm(a, false);
+        const tuoreKV = haeTuoreinPvm(a, true);
+
+        const srvInp = document.getElementById('edit-service-date');
+        const kvInp = document.getElementById('edit-monitoring-date');
+
+        if (srvInp) srvInp.value = tuoreHuolto;
+        if (kvInp) kvInp.value = tuoreKV;
+
+        // Piirretään huoltohistoria varmasti näkyviin
+        window.naytaHuoltoHistoriaVarmasti(index);
+    };
+})();
+</script>
 </body>
 </html>
