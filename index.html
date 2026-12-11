@@ -2223,5 +2223,30 @@
     };
 })();
 </script>
+    <!-- ===================================================================== -->
+<!-- LISÄOSA: SFT-LOGO NÄKYY KAIKILLE KIRJAUTUNEILLE KÄYTTÄJILLE           -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    function naytaSftLogo() {
+        const logo = document.getElementById('corner-logo-container');
+        if (logo && authToken) {
+            logo.style.display = 'block';
+        }
+    }
+
+    // 1. Varmistetaan että logo tulee näkyviin heti kirjautumisen jälkeen
+    const prevApplyPerms = window.applyUserPermissions;
+    window.applyUserPermissions = function() {
+        if (typeof prevApplyPerms === 'function') {
+            prevApplyPerms();
+        }
+        naytaSftLogo();
+    };
+
+    // 2. Tarkistetaan tilanne myös heti sivun latautuessa (jos istunto on jo auki)
+    naytaSftLogo();
+})();
+</script>
 </body>
 </html>
