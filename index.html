@@ -2550,5 +2550,98 @@
         }
     }
 </style>
+    <!-- ===================================================================== -->
+<!-- LISÄOSA: KOKOONTAIETTAVA TILASTOLAATIKKO & LAAJEMPI ZOOMAUS KÄNNYKÄLLE -->
+<!-- ===================================================================== -->
+<style>
+    /* Pieni avaus-/sulkupainike tilastolaatikolle (piilossa tietokoneella) */
+    #stat-mobile-toggle {
+        display: none;
+        background: none;
+        border: none;
+        font-weight: bold;
+        font-size: 12px;
+        color: #333;
+        padding: 2px 4px;
+        cursor: pointer;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        width: 100%;
+    }
+
+    @media screen and (max-width: 768px) {
+        #stat-mobile-toggle {
+            display: flex !important;
+        }
+
+        /* Supistettuna tilastolaatikko on vain pieni pillerinappi alavasemmalla */
+        #stat-counter.stat-collapsed {
+            padding: 6px 10px !important;
+            min-width: auto !important;
+            width: auto !important;
+            border-radius: 20px !important;
+            background: rgba(255, 255, 255, 0.92) !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+        }
+
+        #stat-counter.stat-collapsed .stat-row,
+        #stat-counter.stat-collapsed > div:not(#stat-mobile-toggle) {
+            display: none !important;
+        }
+
+        /* Avattuna tilastolaatikko on siisti ja kompakti */
+        #stat-counter:not(.stat-collapsed) {
+            min-width: 145px !important;
+            padding: 8px 10px !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+        }
+    }
+</style>
+
+<script>
+(function() {
+    // 1. Sallitaan laajempi uloszoomaus (koko Suomi mahtuu kerralla pystynäytölle)
+    if (typeof map !== 'undefined' && map) {
+        map.setMinZoom(4);
+        if (window.innerWidth <= 768) {
+            map.setView([64.5, 26.0], 5);
+        }
+    }
+
+    // Päivitetään myös Perusnäkymä-palautus käyttämään kännykällä sopivaa zoomia
+    const prevReset = window.resetToDefaultView;
+    window.resetToDefaultView = function() {
+        if (typeof prevReset === 'function') {
+            prevReset();
+        }
+        if (window.innerWidth <= 768 && typeof map !== 'undefined') {
+            map.flyTo([64.5, 26.0], 5);
+        }
+    };
+
+    // 2. Lisätään tilastolaatikkoon avaus-/sulkupainike mobiilia varten
+    const statBox = document.getElementById('stat-counter');
+    if (statBox) {
+        const toggleBtn = document.createElement('button');
+        toggleBtn.id = 'stat-mobile-toggle';
+        toggleBtn.type = 'button';
+        toggleBtn.innerHTML = '<span>📊 Tilastot</span><span id="stat-toggle-icon">▴</span>';
+
+        toggleBtn.onclick = function(e) {
+            e.stopPropagation();
+            const isCollapsed = statBox.classList.toggle('stat-collapsed');
+            document.getElementById('stat-toggle-icon').innerText = isCollapsed ? '▴' : '▾';
+        };
+
+        statBox.insertBefore(toggleBtn, statBox.firstChild);
+
+        // Kännykällä tilastolaatikko alkaa pienennettynä, jotta kartalle jää maksimaalisesti tilaa
+        if (window.innerWidth <= 768) {
+            statBox.classList.add('stat-collapsed');
+        }
+    }
+})();
+</script>
 </body>
 </html>
