@@ -2248,5 +2248,88 @@
     naytaSftLogo();
 })();
 </script>
+    <!-- ===================================================================== -->
+<!-- LISÄOSA: PERUSNÄKYMÄ-PAINIKE JA AUTOMAATTINEN PALAUTUS HUOLLON JÄLKEEN -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    // 1. Keskitetty funktio, joka palauttaa sovelluksen selkeään perustilaan
+    window.resetToDefaultView = function() {
+        // Suljetaan sivupaneelit ja modaalit
+        const infoPanel = document.getElementById('info-panel');
+        const mcPanel = document.getElementById('machine-card-panel');
+        const settingsMenu = document.getElementById('settings-menu');
+        if (infoPanel) infoPanel.classList.remove('active');
+        if (mcPanel) mcPanel.classList.remove('active');
+        if (settingsMenu) settingsMenu.style.display = 'none';
+
+        currentIndex = null;
+        isRelocating = false;
+        const mapEl = document.getElementById('map');
+        if (mapEl) mapEl.classList.remove('map-select-active');
+        const editAddrBtn = document.getElementById('btn-edit-address');
+        if (editAddrBtn) editAddrBtn.innerText = "✏️ Muokkaa osoitetta";
+
+        // Tyhjennetään haku ja värisuodatin
+        const searchInp = document.getElementById('search-input');
+        const searchRes = document.getElementById('search-results');
+        if (searchInp) searchInp.value = "";
+        if (searchRes) searchRes.style.display = 'none';
+        activeColorFilter = null;
+
+        // Suljetaan mobiilivalikko jos ollaan kännykällä
+        const controls = document.querySelector('.controls');
+        if (controls && window.innerWidth <= 768) {
+            controls.classList.add('mobile-collapsed');
+            const arrow = document.getElementById('mobile-toggle-arrow');
+            if (arrow) arrow.innerText = '▼';
+        }
+
+        // Päivitetään nastat ja suljetaan yksittäiset nimilaput (jos Nimet-nappi ei ole lukittu päälle)
+        renderMarkers();
+        if (!namesVisible) {
+            markers.forEach(m => m.closeTooltip());
+        }
+
+        // Palautetaan kartta koko Suomen perusnäkymään
+        map.flyTo(FINLAND_CENTER, FINLAND_ZOOM);
+    };
+
+    // 2. Lisätään "🏠 Perusnäkymä" -painike kartan oikeaan alakulmaan
+    const defaultViewControl = L.control({ position: 'bottomright' });
+    defaultViewControl.onAdd = function() {
+        const btn = L.DomUtil.create('button', 'name-toggle-btn');
+        btn.innerHTML = '🏠 Perusnäkymä';
+        btn.title = 'Palaa koko Suomen perusnäkymään';
+        btn.style.background = '#ffffff';
+        btn.style.color = '#007bff';
+        btn.style.borderColor = '#007bff';
+        btn.onclick = function(e) {
+            L.DomEvent.stopPropagation(e);
+            resetToDefaultView();
+        };
+        return btn;
+    };
+    defaultViewControl.addTo(map);
+
+    // 3. Palautetaan kartta perustilaan automaattisesti huollon/KV:n kuittauksen jälkeen
+    const prevConfirmTech = window.confirmTech;
+    window.confirmTech = async function(techName) {
+        if (typeof prevConfirmTech === 'function') {
+            await prevConfirmTech(techName);
+        }
+        resetToDefaultView();
+    };
+
+    // 4. Palautetaan perusnäkymä myös kun asiakaskortti suljetaan X-napista tai karttaa klikkaamalla
+    const prevClosePanel = window.closePanel;
+    window.closePanel = function() {
+        if (typeof prevClosePanel === 'function') {
+            prevClosePanel();
+        }
+        map.flyTo(FINLAND_CENTER, FINLAND_ZOOM);
+    };
+})();
+</script>
 </body>
 </html>
