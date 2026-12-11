@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Asiakaskartta Pro - v.3.59</title>
+    <title>Asiakaskartta Pro - v.4.00 (TESTI)</title>
     
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -13,10 +13,18 @@
         html, body { margin: 0; padding: 0; height: 100%; width: 100%; font-family: 'Segoe UI', sans-serif; }
         #map { height: 100vh; width: 100vw; z-index: 1; }
         
+        /* Testiversion merkki */
+        #test-banner {
+            position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+            background: #ff9800; color: #000; font-weight: bold; font-size: 11px;
+            padding: 3px 14px; border-radius: 0 0 8px 8px; z-index: 10000;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2); pointer-events: none;
+        }
+
         /* Kirjautumistyylit */
         #login-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             display: flex; align-items: center; justify-content: center;
             z-index: 9999;
         }
@@ -27,17 +35,18 @@
         }
         .login-box input {
             width: 100%; padding: 12px; margin: 10px 0;
-            border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box;
+            border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 15px;
         }
         .login-box button {
             width: 100%; padding: 12px; background: #007bff; color: white;
-            border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+            border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px;
         }
+        .login-box button:disabled { background: #6c757d; cursor: wait; }
 
         /* Lataus-symboli */
         #loading-spinner {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.85);
             display: none; align-items: center; justify-content: center;
             flex-direction: column; z-index: 9998;
         }
@@ -48,25 +57,36 @@
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
+        /* Yläkulman logo */
+        #corner-logo-container {
+            position: absolute; top: 20px; right: 20px;
+            display: none; z-index: 900; pointer-events: none;
+        }
+        #corner-logo {
+            height: 55px; width: auto; background-color: #ffffff;
+            padding: 8px 12px; border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15); display: block;
+        }
+
+        /* Hallintapaneeli vasemmalla */
         .controls {
             position: absolute; top: 20px; left: 20px; z-index: 1000; 
             background: white; padding: 20px; border-radius: 15px; 
             box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 280px;
-            display: flex; flex-direction: column; gap: 10px;
+            display: flex; flex-direction: column; gap: 8px;
         }
 
-        .filter-container { margin-bottom: 5px; }
+        .filter-container { margin-bottom: 2px; }
         .filter-label { font-size: 11px; font-weight: bold; color: #666; text-transform: uppercase; margin-bottom: 3px; display: block; }
         
-        #group-filter, #dairy-filter, #shop-filter { 
+        #group-filter, #dairy-filter, #shop-filter, #dynamic-sub-filter { 
             width: 100%; padding: 8px; border-radius: 8px; 
             border: 2px solid #007bff; font-weight: bold; 
-            background: #f0f7ff; margin-bottom: 5px; 
+            background: #f0f7ff; margin-bottom: 4px; 
         }
-        
-        #dairy-filter-container, #shop-filter-container { display: none; }
+        #dairy-filter-container, #shop-filter-container, #dynamic-sub-filter-container { display: none; }
 
-        .search-container { position: relative; display: flex; flex-direction: column; gap: 5px; margin-bottom: 5px; }
+        .search-container { position: relative; display: flex; flex-direction: column; gap: 5px; margin-bottom: 4px; }
         #search-input { padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; width: 100%; box-sizing: border-box; }
         
         #search-results {
@@ -80,181 +100,234 @@
         .search-item strong { color: #007bff; display: block; }
         .search-item span { color: #666; font-size: 11px; }
 
-        .btn { padding: 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; text-align: center; font-size: 14px; text-decoration: none; display: block; margin-bottom: 5px; width: 100%; box-sizing: border-box; }
+        .btn { padding: 11px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; text-align: center; font-size: 13px; text-decoration: none; display: block; margin-bottom: 5px; width: 100%; box-sizing: border-box; }
         .btn-add-manual { background: #6f42c1; color: white; }
         .btn-import { background: #28a745; color: white; }
         .btn-export { background: #007bff; color: white; }
+        .btn-user-mgmt { background: #17a2b8; color: white; }
+        .btn-group-mgmt { background: #fd7e14; color: white; }
         .btn-settings { background: #6c757d; color: white; font-size: 12px; padding: 8px; }
-        .btn-clear { background: #dc3545; color: white; width: 100%; margin-top: 10px; }
         .btn-logout { background: #343a40; color: white; margin-top: 5px; }
 
         #excel-upload { display: none; }
         #status-text { font-size: 12px; color: #666; font-style: italic; min-height: 15px; text-align: center; margin-bottom: 5px; }
-        #settings-menu { display: none; border-top: 1px solid #eee; margin-top: 10px; padding-top: 10px; }
-        .version-text { font-size: 10px; color: #ccc; text-align: center; margin-top: 10px; }
+        #settings-menu { display: none; border-top: 1px solid #eee; margin-top: 6px; padding-top: 10px; }
+        .version-text { font-size: 10px; color: #999; text-align: center; margin-top: 8px; }
 
-        #unsaved-alert { 
-            display: none; background: #fff3f3; border: 1px solid #dc3545; 
-            padding: 10px; border-radius: 8px; color: #dc3545; 
+        #sync-indicator { 
+            display: none; background: #e8f5e9; border: 1px solid #28a745; 
+            padding: 8px; border-radius: 8px; color: #155724; 
             font-size: 12px; font-weight: bold; text-align: center;
         }
-        #unsaved-alert a { color: #007bff; text-decoration: underline; cursor: pointer; }
 
+        /* Tilastolaatikko */
         #stat-counter {
             position: absolute; bottom: 20px; left: 20px; z-index: 1000;
             background: white; padding: 12px; border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.15); font-size: 12px;
-            display: flex; flex-direction: column; gap: 4px; min-width: 160px;
+            display: flex; flex-direction: column; gap: 4px; min-width: 170px;
         }
-        .stat-row { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .stat-row { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
         .stat-row:hover { background: #f8f9fa; }
         .stat-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
         .stat-total { border-top: 1px solid #eee; margin-top: 4px; padding-top: 4px; font-weight: bold; cursor: default; }
-        .stat-total:hover { background: none; }
-        .refresh-icon { cursor: pointer; margin-left: 5px; font-size: 14px; transition: transform 0.3s; }
-        .refresh-icon:hover { transform: rotate(180deg); }
+        .refresh-icon { cursor: pointer; margin-left: 5px; font-size: 14px; }
 
+        /* Sivupaneelit */
         #info-panel, #machine-card-panel {
             position: absolute; right: -450px; top: 0; width: 400px; height: 100vh;
-            background: white; z-index: 1001; transition: 0.4s ease;
-            box-shadow: -10px 0 20px rgba(0,0,0,0.1); padding: 30px; box-sizing: border-box;
+            background: white; z-index: 1001; transition: 0.35s ease;
+            box-shadow: -10px 0 20px rgba(0,0,0,0.15); padding: 25px; box-sizing: border-box;
             display: flex; flex-direction: column; overflow-y: auto;
         }
         #info-panel.active, #machine-card-panel.active { right: 0; }
-        .close-btn { align-self: flex-end; font-size: 35px; cursor: pointer; color: #ccc; line-height: 20px; }
-        .info-label { font-size: 12px; color: #888; text-transform: uppercase; font-weight: bold; margin-top: 15px; }
-        .info-value { font-size: 16px; color: #333; margin-bottom: 5px; font-weight: 500; }
+        .close-btn { align-self: flex-end; font-size: 32px; cursor: pointer; color: #aaa; line-height: 20px; }
+        .info-label { font-size: 11px; color: #888; text-transform: uppercase; font-weight: bold; margin-top: 14px; }
+        .info-value { font-size: 15px; color: #333; margin-bottom: 5px; font-weight: 500; }
         
-        select, textarea, input[type="date"], .machine-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; margin-top: 5px; box-sizing: border-box; font-family: inherit; min-height: 45px; }
-        textarea { height: 80px; resize: none; }
+        select, textarea, input[type="date"], .machine-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; margin-top: 4px; box-sizing: border-box; font-family: inherit; min-height: 42px; }
+        textarea { height: 75px; resize: none; }
+        input:disabled, select:disabled { cursor: not-allowed; opacity: 0.7; background: #eee; }
         
-        .save-btn { width: 100%; background: #007bff; color: white; border: none; padding: 15px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        .service-btn { width: 100%; background: #28a745; color: white; border: none; padding: 15px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .save-btn { width: 100%; background: #007bff; color: white; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .service-btn { width: 100%; background: #28a745; color: white; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
         .machine-btn { width: 100%; background: #ffc107; color: #333; border: none; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 10px; display: none; }
         .edit-addr-btn { background: none; color: #007bff; border: 1px solid #007bff; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; margin-top: 5px; font-weight: bold; width: fit-content; }
         .delete-btn { background: none; color: #dc3545; border: 1px solid #dc3545; padding: 10px; border-radius: 8px; margin-top: 15px; cursor: pointer; font-weight: bold; font-size: 13px; }
         
         .map-select-active { cursor: crosshair !important; border: 3px solid #007bff !important; }
-
-        .leaflet-tooltip {
-            font-weight: bold;
-            font-size: 14px;
-            padding: 5px 10px;
-            border-radius: 5px;
-            border: none;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-            cursor: pointer;
-        }
+        .leaflet-tooltip { font-weight: bold; font-size: 13px; padding: 4px 8px; border-radius: 5px; border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
 
         .name-container { display: flex; align-items: center; gap: 10px; }
         .edit-name-btn { background: none; border: none; cursor: pointer; font-size: 18px; color: #007bff; padding: 0; }
 
-        #group-modal {
-            display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%;
-            background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;
-        }
-        .modal-content {
-            background: white; padding: 25px; border-radius: 15px; width: 300px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3); text-align: center;
-        }
-
-        .checkbox-container { display: flex; align-items: center; gap: 10px; margin-top: 15px; background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #ddd; }
+        .checkbox-container { display: flex; align-items: center; gap: 10px; margin-top: 14px; background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #ddd; }
         .checkbox-container input { width: 20px; height: 20px; cursor: pointer; margin: 0; }
         .checkbox-container label { font-size: 14px; font-weight: bold; color: #333; cursor: pointer; }
 
-        #monitoring-date-section { display: none; }
-        #dairy-section, #shop-ketju-section { display: none; }
+        #monitoring-date-section, #dairy-section, #shop-ketju-section, #dynamic-sub-edit-section { display: none; }
 
-        /* Uusi Nimi-nappi tyyli */
+        /* Huoltohistoria */
+        #service-history-container { margin-top: 15px; padding: 12px; background: #f8f9fa; border-radius: 10px; border: 1px solid #dee2e6; }
+        .history-title { font-size: 13px; font-weight: bold; color: #495057; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .history-list { max-height: 160px; overflow-y: auto; font-size: 13px; }
+
+        /* Karttanapit oikealla alhaalla */
         .name-toggle-btn {
-            background: white;
-            border: 2px solid rgba(0,0,0,0.2);
-            border-radius: 4px;
-            padding: 5px 10px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 12px;
-            box-shadow: 0 1px 5px rgba(0,0,0,0.4);
-            margin-bottom: 5px;
-            display: block;
+            background: white; border: 2px solid rgba(0,0,0,0.25); border-radius: 6px;
+            padding: 6px 10px; cursor: pointer; font-weight: bold; font-size: 12px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.3); margin-bottom: 5px; display: block;
         }
-        .name-toggle-btn:hover { background: #f4f4f4; }
         .name-toggle-btn.active { background: #007bff; color: white; border-color: #0056b3; }
+        .leaflet-control-layers {
+            margin-bottom: 10px !important; background: white !important;
+            border: 2px solid rgba(0,0,0,0.25) !important; border-radius: 6px !important;
+        }
+
+        /* Modaalit */
+        .modal-backdrop {
+            display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); align-items: center; justify-content: center;
+        }
+        .modal-box {
+            background: white; padding: 25px; border-radius: 15px; width: 92%; max-width: 520px;
+            max-height: 90vh; overflow-y: auto; box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+        .um-user-card { border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #f8f9fa; display: flex; justify-content: space-between; align-items: center; }
+        .gm-group-card { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #f8f9fa; }
+        .gm-tag { background: white; border: 1px solid #b8daff; color: #0056b3; padding: 3px 8px; border-radius: 5px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; margin: 2px; }
 
         @media screen and (max-width: 600px) {
             #info-panel, #machine-card-panel { width: 100%; right: -100%; }
+            #corner-logo { height: 40px; }
         }
     </style>
 </head>
 <body>
 
+    <div id="test-banner">TESTIVERSIO v.4.00 (Tietoturvallinen V2-tietokanta)</div>
+
+    <!-- KIRJAUTUMINEN -->
     <div id="login-overlay">
         <div class="login-box">
-            <h2>SFT Huoltokartta</h2>
-            <input type="text" id="login-user" placeholder="Käyttäjätunnus">
-            <input type="password" id="login-pass" placeholder="Salasana" onkeydown="if(event.key === 'Enter') checkLogin()">
-            <button onclick="checkLogin()">Kirjaudu sisään</button>
-            <p id="login-error" style="color:red; font-size:12px; margin-top:10px; display:none;">Virheelliset tunnukset!</p>
+            <h2 style="margin-top:0; color:#007bff;">SFT Huoltokartta</h2>
+            <p style="font-size:12px; color:#666; margin-top:-10px;">Suojattu kirjautuminen</p>
+            <input type="text" id="login-user" placeholder="Käyttäjätunnus" autocomplete="username">
+            <input type="password" id="login-pass" placeholder="Salasana" autocomplete="current-password" onkeydown="if(event.key === 'Enter') checkLogin()">
+            <button id="login-btn" onclick="checkLogin()">Kirjaudu sisään</button>
+            <p id="login-error" style="color:#dc3545; font-size:12px; margin-top:10px; display:none; font-weight:bold;"></p>
         </div>
     </div>
 
+    <!-- LATAUS -->
     <div id="loading-spinner">
         <div class="spinner"></div>
-        <div style="font-weight: bold; color: #007bff;">Ladataan tietoja pilvestä...</div>
+        <div id="loading-text" style="font-weight: bold; color: #007bff;">Haetaan tietoja pilvestä...</div>
     </div>
 
-    <div id="group-modal">
-        <div class="modal-content">
+    <!-- LOGO -->
+    <div id="corner-logo-container">
+        <img id="corner-logo" src="https://sft.fi/wp-content/uploads/2025/04/SFT-Fintekniikka-logo-Habeo-retina.png" alt="SFT Logo">
+    </div>
+
+    <!-- RYHMÄVALINTA UUDELLE ASIAKKAALLE -->
+    <div id="group-modal" class="modal-backdrop">
+        <div class="modal-box" style="max-width:320px; text-align:center;">
             <h3 style="margin-top: 0;">Valitse ryhmä</h3>
-            <select id="modal-group-select">
-                <option value="Tilasäiliö" id="opt-m-tilasailio">Tilasäiliö</option>
-                <option value="Kauppa" id="opt-m-kauppa">Kauppa</option>
-                <option value="Julkinen" id="opt-m-julkinen">Julkinen</option>
-                <option value="Käytönvalvonta" id="opt-m-kv">Käytönvalvonta</option>
-                <option value="muut" id="opt-m-muut" selected>muut</option>
-            </select>
+            <select id="modal-group-select"></select>
             <button class="save-btn" onclick="confirmGroupSelection()">VALITSE</button>
         </div>
     </div>
 
+    <!-- SUORITTAJAN VALINTA -->
+    <div id="pro-name-modal" class="modal-backdrop">
+        <div class="modal-box" style="max-width:380px;">
+            <h3 id="pro-modal-title" style="margin:0 0 12px 0; color:#007bff; text-align:center;">Valitse suorittaja</h3>
+            <input type="text" id="pro-search-input" placeholder="Hae tai kirjoita uusi nimi..." style="width:100%; padding:12px; border:2px solid #007bff; border-radius:8px; box-sizing:border-box; margin-bottom:10px; font-size:15px;">
+            <div id="pro-name-list" style="max-height:180px; overflow-y:auto; border:1px solid #ddd; border-radius:8px; margin-bottom:15px; background:#f9f9f9;"></div>
+            <div style="display:flex; gap:10px;">
+                <button id="pro-confirm-btn" style="flex:2; background:#28a745; color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer;">VAHVISTA</button>
+                <button id="pro-cancel-btn" style="flex:1; background:#6c757d; color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer;">PERUUTA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KÄYTTÄJÄHALLINTA -->
+    <div id="user-mgmt-modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:15px;">
+                <h3 style="margin:0; color:#007bff;">👥 Käyttäjät ja käyttöoikeudet</h3>
+                <span style="font-size:28px; cursor:pointer; color:#888;" onclick="closeUserMgmt()">&times;</span>
+            </div>
+            <div id="um-user-list"></div>
+            <div style="background:#f0f7ff; padding:15px; border-radius:10px; border:1px solid #b8daff; margin-top:15px;">
+                <h4 id="um-form-title" style="margin:0 0 10px 0; color:#0056b3;">➕ Lisää / muokkaa käyttäjää</h4>
+                <label class="filter-label">Käyttäjätunnus:</label>
+                <input type="text" id="um-username" placeholder="Esim. Matti" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; box-sizing:border-box;">
+                <label class="filter-label" style="margin-top:8px;">Salasana (jätä tyhjäksi jos et muuta):</label>
+                <input type="password" id="um-password" placeholder="Uusi salasana" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; box-sizing:border-box;">
+                <label class="filter-label" style="margin-top:8px;">Sallittu asiakasryhmä:</label>
+                <select id="um-group" onchange="toggleUmSubFilters()"></select>
+                <div id="um-dairy-wrap" style="display:none;">
+                    <label class="filter-label" style="margin-top:8px;">Sallittu meijeri:</label>
+                    <select id="um-dairy"></select>
+                </div>
+                <div id="um-shop-wrap" style="display:none;">
+                    <label class="filter-label" style="margin-top:8px;">Sallittu kauppaketju:</label>
+                    <select id="um-shop"></select>
+                </div>
+                <div class="checkbox-container" style="margin-top:10px; padding:6px;">
+                    <input type="checkbox" id="um-can-edit" checked>
+                    <label for="um-can-edit" style="font-size:13px;">Saa muokata ja lisätä asiakkaita</label>
+                </div>
+                <div class="checkbox-container" style="margin-top:6px; padding:6px;">
+                    <input type="checkbox" id="um-can-tools">
+                    <label for="um-can-tools" style="font-size:13px;">Saa käyttää Excel-latausta & varmuuskopiointia</label>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:12px;">
+                    <button class="save-btn" style="margin:0; flex:2;" onclick="saveUserAccount()">TALLENNA KÄYTTÄJÄ</button>
+                    <button class="btn-settings" style="margin:0; flex:1;" onclick="resetUmForm()">TYHJENNÄ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RYHMIEN HALLINTA -->
+    <div id="group-mgmt-modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:15px;">
+                <h3 style="margin:0; color:#007bff;">🗂️ Ryhmien ja tarkenteiden hallinta</h3>
+                <span style="font-size:28px; cursor:pointer; color:#888;" onclick="closeGroupMgmt()">&times;</span>
+            </div>
+            <div id="gm-list"></div>
+            <div style="display:flex; gap:8px; margin-top:15px; padding-top:15px; border-top:2px solid #eee;">
+                <input type="text" id="gm-new-group-icon" placeholder="Ikoni (🏭)" style="max-width:90px; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                <input type="text" id="gm-new-group-name" placeholder="Uuden ryhmän nimi..." style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                <button class="save-btn" style="margin:0; width:auto; padding:8px 14px;" onclick="addNewGroupConfig()">➕ LISÄÄ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OHJAUSPANEELI -->
     <div class="controls">
         <div class="filter-container">
             <label class="filter-label">Näytä ryhmä:</label>
-            <select id="group-filter" onchange="handleGroupFilterChange()">
-                <option value="Kaikki" id="opt-kaikki">🌍 Kaikki asiakkaat</option>
-                <option value="Tilasäiliö">🥛 Tilasäiliö</option>
-                <option value="Kauppa" id="opt-kauppa">🛒 Kauppa</option>
-                <option value="Julkinen" id="opt-julkinen">🏢 Julkinen</option>
-                <option value="Käytönvalvonta" id="opt-kv">🛡️ Käytönvalvonta</option>
-                <option value="muut" id="opt-muut">📦 Muut</option>
-            </select>
+            <select id="group-filter" onchange="handleGroupFilterChange()"></select>
         </div>
 
         <div id="dairy-filter-container">
             <label class="filter-label">Valitse meijeri:</label>
-            <select id="dairy-filter" onchange="renderMarkers()">
-                <option value="Kaikki">🥛 Kaikki meijerit</option>
-                <option value="Maito Suomi">Maito Suomi</option>
-                <option value="Hämeenlinnan Osuusmeijeri">Hämeenlinnan Osuusmeijeri</option>
-                <option value="Emo Maito">Emo Maito</option>
-                <option value="Juustoportti">Juustoportti</option>
-                <option value="Satamaito">Satamaito</option>
-                <option value="Pohjolan Maito">Pohjolan Maito</option>
-                <option value="Maitokolmio">Maitokolmio</option>
-            </select>
+            <select id="dairy-filter" onchange="renderMarkers()"></select>
         </div>
 
         <div id="shop-filter-container">
             <label class="filter-label">Valitse ketju:</label>
-            <select id="shop-filter" onchange="renderMarkers()">
-                <option value="Kaikki">🛒 Kaikki ketjut</option>
-                <option value="S-Ryhmä">S-Ryhmä</option>
-                <option value="K-Ryhmä">K-Ryhmä</option>
-                <option value="Minimani">Minimani</option>
-                <option value="Halpahalli">Halpahalli</option>
-                <option value="Lidl">Lidl</option>
-                <option value="Muut">Muut Ketjut</option>
-            </select>
+            <select id="shop-filter" onchange="renderMarkers()"></select>
+        </div>
+
+        <div id="dynamic-sub-filter-container">
+            <label class="filter-label" id="dynamic-sub-filter-label">Valitse tarkenne:</label>
+            <select id="dynamic-sub-filter" onchange="renderMarkers()"></select>
         </div>
 
         <div class="search-container">
@@ -262,37 +335,38 @@
             <div id="search-results"></div>
         </div>
 
-        <div id="unsaved-alert">
-            ⚠️ Tallennetaan pilveen...
-        </div>
+        <div id="sync-indicator">✅ Tallennettu pilveen</div>
 
         <button onclick="toggleSettings()" class="btn btn-settings">⚙️ Asetukset & Työkalut</button>
         <div id="settings-menu">
-            <button onclick="addNewManual()" class="btn btn-add-manual">➕ LISÄÄ ASIAKAS KÄSIN</button>
-            <label for="excel-upload" class="btn btn-import" id="btn-import-label">📥 LATAA ASIAKKAAT</label>
+            <button onclick="addNewManual()" id="btn-add-manual" class="btn btn-add-manual">➕ LISÄÄ ASIAKAS KÄSIN</button>
+            <label for="excel-upload" class="btn btn-import" id="btn-import-label">📥 TUO EXCEL / JSON</label>
             <input type="file" id="excel-upload" accept=".xlsx, .xls, .json" />
             <div id="status-text">Valmiina</div>
-            <button onclick="exportToExcel()" class="btn btn-export" id="btn-export">📤 VARMUUSKOPIOINTI</button>
-            <hr id="settings-hr" style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
-            <button onclick="clearAllData()" class="btn btn-clear" id="btn-clear">⚠️ Tyhjennä koko kartta</button>
+            <button onclick="exportToExcel()" class="btn btn-export" id="btn-export">📤 VARMUUSKOPIOINTI (EXCEL)</button>
+            <button onclick="openUserMgmt()" id="btn-user-mgmt" class="btn btn-user-mgmt" style="display:none;">👥 KÄYTTÄJÄHALLINTA</button>
+            <button onclick="openGroupMgmt()" id="btn-group-mgmt" class="btn btn-group-mgmt" style="display:none;">🗂️ RYHMÄT & TARKENTEET</button>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
             <button onclick="logout()" class="btn btn-logout">🚪 KIRJAUDU ULOS</button>
-            <div class="version-text">v.3.59</div>
+            <div class="version-text">v.4.00 TESTI • Suojattu yhteys</div>
         </div>
     </div>
 
+    <!-- TILASTOT -->
     <div id="stat-counter">
-        <div class="stat-row"><span><span class="stat-dot" style="background: #28a745;"></span>Huollettu:</span><strong id="count-green">0</strong></div>
-        <div class="stat-row" onclick="filterByColor('yellow')"><span><span class="stat-dot" style="background: #ffc107;"></span>Huolto ajankohtainen:</span><strong id="count-yellow">0</strong></div>
-        <div class="stat-row" onclick="filterByColor('red')"><span><span class="stat-dot" style="background: #dc3545;"></span>Huolto myöhässä:</span><strong id="count-red">0</strong></div>
-        <div class="stat-row"><span><span class="stat-dot" style="background: #007bff;"></span>Ei huolto merkintää:</span><strong id="count-blue">0</strong></div>
-        <div class="stat-row stat-total"><span>Yhteensä:<span class="refresh-icon" onclick="filterByColor(null)" title="Palauta kaikki">🔄</span></span><strong id="count-total">0</strong></div>
+        <div class="stat-row" onclick="filterByColor('green')"><span><span class="stat-dot" style="background: #28a745;"></span>Huollettu:</span><strong id="count-green">0</strong></div>
+        <div class="stat-row" onclick="filterByColor('yellow')"><span><span class="stat-dot" style="background: #ffc107;"></span>Ajankohtainen:</span><strong id="count-yellow">0</strong></div>
+        <div class="stat-row" onclick="filterByColor('red')"><span><span class="stat-dot" style="background: #dc3545;"></span>Myöhässä:</span><strong id="count-red">0</strong></div>
+        <div class="stat-row" onclick="filterByColor('blue')"><span><span class="stat-dot" style="background: #007bff;"></span>Ei merkintää:</span><strong id="count-blue">0</strong></div>
+        <div class="stat-row stat-total"><span>Yhteensä:<span class="refresh-icon" onclick="filterByColor(null)" title="Näytä kaikki">🔄</span></span><strong id="count-total">0</strong></div>
     </div>
 
+    <!-- ASIAKASKORTTI -->
     <div id="info-panel">
         <div class="close-btn" onclick="closePanel()">&times;</div>
         <div class="name-container">
             <h2 id="disp-name" style="margin: 0; color: #007bff;">-</h2>
-            <button class="edit-name-btn" onclick="renameCustomer()" title="Muokkaa nimeä">✏️</button>
+            <button class="edit-name-btn" id="btn-edit-name" onclick="renameCustomer()" title="Muokkaa nimeä">✏️</button>
         </div>
         
         <div class="info-label">Osoite</div>
@@ -312,42 +386,24 @@
         </div>
 
         <div class="info-label">Ryhmä</div>
-        <select id="edit-group" onchange="toggleSubSections()">
-            <option value="Tilasäiliö">Tilasäiliö</option>
-            <option value="Kauppa">Kauppa</option>
-            <option value="Julkinen">Julkinen</option>
-            <option value="Käytönvalvonta">Käytönvalvonta</option>
-            <option value="muut">muut</option>
-        </select>
+        <select id="edit-group" onchange="toggleSubSections()"></select>
 
         <div id="dairy-section">
             <div class="info-label">Meijeri</div>
-            <select id="edit-dairy">
-                <option value="-">- Valitse -</option>
-                <option value="Maito Suomi">Maito Suomi</option>
-                <option value="Hämeenlinnan Osuusmeijeri">Hämeenlinnan Osuusmeijeri</option>
-                <option value="Emo Maito">Emo Maito</option>
-                <option value="Juustoportti">Juustoportti</option>
-                <option value="Satamaito">Satamaito</option>
-                <option value="Pohjolan Maito">Pohjolan Maito</option>
-                <option value="Maitokolmio">Maitokolmio</option>
-            </select>
+            <select id="edit-dairy"></select>
         </div>
 
         <div id="shop-ketju-section">
             <div class="info-label">Ketju</div>
-            <select id="edit-shop-ketju">
-                <option value="-">- Valitse -</option>
-                <option value="S-Ryhmä">S-Ryhmä</option>
-                <option value="K-Ryhmä">K-Ryhmä</option>
-                <option value="Minimani">Minimani</option>
-                <option value="Halpahalli">Halpahalli</option>
-                <option value="Lidl">Lidl</option>
-                <option value="Muut">Muut</option>
-            </select>
+            <select id="edit-shop-ketju"></select>
         </div>
 
-        <div class="info-label">Viimeisin huolto (Muokkaa kalenterista)</div>
+        <div id="dynamic-sub-edit-section">
+            <div class="info-label" id="dynamic-sub-edit-label">Tarkenne</div>
+            <select id="edit-dynamic-sub"></select>
+        </div>
+
+        <div class="info-label">Viimeisin huolto</div>
         <input type="date" id="edit-service-date">
         
         <div class="info-label">Huoltoväli</div>
@@ -360,15 +416,23 @@
         <div class="info-label">Muistiinpanot</div>
         <textarea id="edit-notes"></textarea>
         
-        <button class="service-btn" onclick="markAsServiced()">✅ MERKITSE HUOLLETUKSI TÄNÄÄN</button>
-        <button class="save-btn" onclick="saveChanges()">TALLENNA TIEDOT</button>
-        <button class="delete-btn" onclick="deleteSingleCustomer()">❌ Poista asiakas</button>
+        <button class="service-btn" id="btn-mark-service">✅ MERKITSE HUOLLETUKSI TÄNÄÄN</button>
+        <button id="btn-mark-kv" class="service-btn" style="background: #6f42c1; display: none;">🛡️ MERKITSE KÄYTÖNVALVONTA SUORITETUKSI</button>
+        <button class="save-btn" id="btn-save-changes" onclick="saveChanges()">TALLENNA TIEDOT</button>
+
+        <div id="service-history-container">
+            <div class="history-title">📜 Huoltohistoria <span id="history-count" style="font-weight: normal; font-size: 11px;"></span></div>
+            <div id="history-list" class="history-list"></div>
+        </div>
+
+        <button class="delete-btn" id="btn-delete-customer" onclick="deleteSingleCustomer()">❌ Poista asiakas</button>
     </div>
 
+    <!-- KONEKORTTI -->
     <div id="machine-card-panel">
         <div class="close-btn" onclick="closeMachineCard()">&times;</div>
         <h2 style="color: #ffc107; margin-top: 0;">📋 Konekortti</h2>
-        <div id="mc-cust-name" style="font-weight: bold; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;">-</div>
+        <div id="mc-cust-name" style="font-weight: bold; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 10px;">-</div>
         
         <div class="info-label">Merkki</div><input type="text" class="machine-input" id="mc-merkki">
         <div class="info-label">Malli</div><input type="text" class="machine-input" id="mc-malli">
@@ -401,164 +465,228 @@
     <div id="map"></div>
 
     <script>
-        // *** GOOGLE BACKUP OSOITE ***
-        const GOOGLE_BACKUP_URL = "https://script.google.com/macros/s/AKfycbzYtAIXX6zTerEpt8IrsYGJW89fDEa851Xx3r1Sf_yp8N0FlMzVG9Pba1Rcu4F8ZmbV/exec"; 
+        // *** UUSI SUOJATTU TESTIPALVELIN (V2) ***
+        const API_URL = "https://script.google.com/macros/s/AKfycbxKihbyoOn9a7JsG22XpUhhcM0k0XeqCrhsIev1b91fnM3cCXwVwDuV_ghGvFyEJEgQtQ/exec";
 
-        // --- KIRJAUTUMISLOGIIKKA ---
-        async function checkLogin() {
-            const user = document.getElementById('login-user').value;
-            const pass = document.getElementById('login-pass').value;
-            
-            if ((user === "sft" && pass === "8448") || 
-                (user === "Antero" && pass === "3003") || 
-                (user === "Maitosuomi" && pass === "3103")) {
-                
-                sessionStorage.setItem('loggedIn', 'true');
-                sessionStorage.setItem('currentUser', user);
-                document.getElementById('login-overlay').style.display = 'none';
-                
-                // Näytetään latausruutu
-                document.getElementById('loading-spinner').style.display = 'flex';
-                
-                applyUserPermissions();
-                await syncFromCloud(); // Tässä haetaan tiedot pilvestä
-                
-                // Piilotetaan latausruutu haun jälkeen
-                document.getElementById('loading-spinner').style.display = 'none';
-                
-                startAutoSync(); 
-                handleGroupFilterChange(); 
-                renderMarkers();
-            } else {
-                document.getElementById('login-error').style.display = 'block';
-            }
-        }
+        // Eristetyt muistiavaimet (ei sotke vanhaa v.3.60 sovellusta)
+        const STORAGE_KEY_TOKEN = "sft_v2_token";
+        const STORAGE_KEY_PERMS = "sft_v2_perms";
+        const STORAGE_KEY_CLIENTS = "sft_v2_clients";
+        const STORAGE_KEY_GROUPS = "sft_v2_groups";
 
-        function logout() {
-            sessionStorage.clear();
-            location.reload();
-        }
-
-        // --- PILVI-LOGIIKKA ---
-        async function syncFromCloud() {
-            if (!GOOGLE_BACKUP_URL) return;
-            try {
-                const response = await fetch(GOOGLE_BACKUP_URL);
-                const cloudData = await response.json();
-                if (cloudData && Array.isArray(cloudData)) {
-                    asiakkaat = cloudData;
-                    localStorage.setItem('mapClients', JSON.stringify(asiakkaat));
-                    renderMarkers();
-                }
-            } catch (e) { console.error("Sync haku epäonnistui"); }
-        }
-
-        async function syncToCloud() {
-            if (!GOOGLE_BACKUP_URL) return;
-            if (asiakkaat.length === 0) {
-                console.warn("Synkronointi estetty: lista on tyhjä.");
-                return;
-            }
-            document.getElementById('unsaved-alert').style.display = 'block';
-            try {
-                await fetch(GOOGLE_BACKUP_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    body: JSON.stringify(asiakkaat)
-                });
-                console.log("Tiedot tallennettu pilveen.");
-            } catch (e) { console.error("Sync tallennus epäonnistui"); }
-            setTimeout(() => { document.getElementById('unsaved-alert').style.display = 'none'; }, 2000);
-        }
-
-        function startAutoSync() {
-            setInterval(async () => {
-                await syncFromCloud();
-            }, 300000); 
-        }
-
-        function applyUserPermissions() {
-            const user = sessionStorage.getItem('currentUser');
-            if (user === "Antero" || user === "Maitosuomi") {
-                const filter = document.getElementById('group-filter');
-                filter.value = "Tilasäiliö";
-                
-                document.getElementById('opt-kaikki').style.display = 'none';
-                document.getElementById('opt-kauppa').style.display = 'none';
-                document.getElementById('opt-julkinen').style.display = 'none';
-                document.getElementById('opt-kv').style.display = 'none';
-                document.getElementById('opt-muut').style.display = 'none';
-                filter.disabled = true;
-
-                document.getElementById('btn-import-label').style.display = 'none';
-                document.getElementById('btn-export').style.display = 'none';
-                document.getElementById('btn-clear').style.display = 'none';
-                document.getElementById('settings-hr').style.display = 'none';
-                document.getElementById('unsaved-alert').style.display = 'none';
-
-                document.getElementById('edit-group').disabled = true;
-                document.getElementById('edit-dairy').disabled = true; 
-                document.getElementById('edit-shop-ketju').disabled = true;
-                document.getElementById('kv-checkbox-container').style.display = 'none';
-                document.getElementById('opt-m-kauppa').style.display = 'none';
-                document.getElementById('opt-m-julkinen').style.display = 'none';
-                document.getElementById('opt-m-kv').style.display = 'none';
-                document.getElementById('opt-m-muut').style.display = 'none';
-                document.getElementById('modal-group-select').value = "Tilasäiliö";
-                document.getElementById('modal-group-select').disabled = true;
-
-                const dairyF = document.getElementById('dairy-filter');
-                if (user === "Antero") {
-                    dairyF.value = "Hämeenlinnan Osuusmeijeri";
-                } else if (user === "Maitosuomi") {
-                    dairyF.value = "Maito Suomi";
-                }
-                dairyF.disabled = true;
-            }
-        }
-
-        // --- KARTTALOGIIKKA ---
-        const FINLAND_CENTER = [63.68, 25.98]; 
-        const FINLAND_ZOOM = 7; 
-        const CUSTOMER_ZOOM = 11;
-
-        const map = L.map('map', { zoomControl: false, minZoom: 7 }).setView(FINLAND_CENTER, FINLAND_ZOOM);
-        L.control.zoom({ position: 'bottomright' }).addTo(map);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-
-        // Nimi-napin luonti ja lisäys karttaan
-        let namesVisible = false;
-        const nameToggleControl = L.control({position: 'bottomright'});
-        nameToggleControl.onAdd = function (map) {
-            const btn = L.DomUtil.create('button', 'name-toggle-btn');
-            btn.innerHTML = '🏷️ Nimet';
-            btn.onclick = function(e) {
-                L.DomEvent.stopPropagation(e);
-                toggleAllNames();
-            };
-            return btn;
-        };
-        nameToggleControl.addTo(map);
-
-        function toggleAllNames() {
-            namesVisible = !namesVisible;
-            const btn = document.querySelector('.name-toggle-btn');
-            if (namesVisible) {
-                btn.classList.add('active');
-                markers.forEach(m => m.openTooltip());
-            } else {
-                btn.classList.remove('active');
-                markers.forEach(m => m.closeTooltip());
-            }
-        }
-
-        let asiakkaat = JSON.parse(localStorage.getItem('mapClients')) || [];
+        let authToken = sessionStorage.getItem(STORAGE_KEY_TOKEN) || "";
+        let userPerms = JSON.parse(sessionStorage.getItem(STORAGE_KEY_PERMS) || "null");
+        let asiakkaat = [];
         let markers = [];
         let currentIndex = null;
         let isRelocating = false;
         let pendingNewCustomer = null;
-        let hasUnsavedChanges = false;
         let activeColorFilter = null;
+
+        const DEFAULT_GROUPS_CONFIG = [
+            { id: "Tilasäiliö", label: "Tilasäiliö", icon: "🥛", subLabel: "Meijeri", legacyField: "dairy", options: ["Maito Suomi", "Hämeenlinnan Osuusmeijeri", "Emo Maito", "Juustoportti", "Satamaito", "Pohjolan Maito", "Maitokolmio"] },
+            { id: "Kauppa", label: "Kauppa", icon: "🛒", subLabel: "Ketju", legacyField: "shopKetju", options: ["S-Ryhmä", "K-Ryhmä", "Minimani", "Halpahalli", "Lidl", "Muut"] },
+            { id: "Julkinen", label: "Julkinen", icon: "🏢", subLabel: "", legacyField: "", options: [] },
+            { id: "Käytönvalvonta", label: "Käytönvalvonta", icon: "🛡️", subLabel: "", legacyField: "", options: [] },
+            { id: "muut", label: "Muut", icon: "📦", subLabel: "", legacyField: "", options: [] }
+        ];
+        let groupsConfig = JSON.parse(localStorage.getItem(STORAGE_KEY_GROUPS)) || JSON.parse(JSON.stringify(DEFAULT_GROUPS_CONFIG));
+
+        // XSS-suojaus tekstin tulostukseen
+        function escapeHTML(str) {
+            return String(str || "").replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        // Keskitetty suojattu API-kutsu
+        async function apiCall(payload) {
+            const res = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.status === "error" && data.message && data.message.includes("Istunto")) {
+                alert("Istunto on vanhentunut. Kirjaudu sisään uudelleen.");
+                logout();
+                throw new Error("Session expired");
+            }
+            return data;
+        }
+
+        function showSyncStatus(msg, isError = false) {
+            const el = document.getElementById('sync-indicator');
+            el.innerText = msg;
+            el.style.background = isError ? "#fff3f3" : "#e8f5e9";
+            el.style.borderColor = isError ? "#dc3545" : "#28a745";
+            el.style.color = isError ? "#dc3545" : "#155724";
+            el.style.display = "block";
+            setTimeout(() => { el.style.display = "none"; }, 2500);
+        }
+
+        // --- KIRJAUTUMINEN ---
+        async function checkLogin() {
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value;
+            const errEl = document.getElementById('login-error');
+            const btn = document.getElementById('login-btn');
+
+            if (!user || !pass) {
+                errEl.innerText = "Syötä käyttäjätunnus ja salasana.";
+                errEl.style.display = "block";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Tarkistetaan...";
+            errEl.style.display = "none";
+
+            try {
+                const res = await apiCall({ action: "login", user: user, pass: pass });
+                if (res.status === "ok") {
+                    authToken = res.token;
+                    userPerms = res.permissions;
+                    sessionStorage.setItem(STORAGE_KEY_TOKEN, authToken);
+                    sessionStorage.setItem(STORAGE_KEY_PERMS, JSON.stringify(userPerms));
+                    document.getElementById('login-pass').value = "";
+                    document.getElementById('login-overlay').style.display = 'none';
+                    await initAppAfterLogin();
+                } else {
+                    errEl.innerText = res.message || "Virheelliset tunnukset!";
+                    errEl.style.display = "block";
+                }
+            } catch (e) {
+                errEl.innerText = "Yhteysvirhe palvelimeen.";
+                errEl.style.display = "block";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Kirjaudu sisään";
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_KEY_TOKEN);
+            sessionStorage.removeItem(STORAGE_KEY_PERMS);
+            localStorage.removeItem(STORAGE_KEY_CLIENTS);
+            location.reload();
+        }
+
+        async function initAppAfterLogin() {
+            document.getElementById('loading-spinner').style.display = 'flex';
+            rebuildAllGroupSelects();
+            applyUserPermissions();
+            await loadAllFromCloud();
+            document.getElementById('loading-spinner').style.display = 'none';
+            handleGroupFilterChange();
+            // Automaattinen päivitys taustalla 3 min välein
+            setInterval(loadAllFromCloud, 180000);
+        }
+
+        async function loadAllFromCloud() {
+            if (!authToken) return;
+            try {
+                const res = await apiCall({ action: "loadAll", token: authToken });
+                if (res.status === "ok") {
+                    asiakkaat = res.clients || [];
+                    if (res.groups && Array.isArray(res.groups) && res.groups.length > 0) {
+                        groupsConfig = res.groups;
+                        localStorage.setItem(STORAGE_KEY_GROUPS, JSON.stringify(groupsConfig));
+                        rebuildAllGroupSelects();
+                        applyUserPermissions();
+                    }
+                    localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+                    renderMarkers();
+                }
+            } catch (e) {
+                console.error("Tietojen haku epäonnistui:", e);
+            }
+        }
+
+        async function saveSingleClientToCloud(clientObj) {
+            showSyncStatus("⏳ Tallennetaan...");
+            try {
+                const res = await apiCall({ action: "saveOneClient", token: authToken, client: clientObj });
+                if (res.status === "ok") {
+                    showSyncStatus("✅ Tallennettu pilveen (1 s)");
+                } else {
+                    showSyncStatus("❌ Virhe: " + res.message, true);
+                }
+            } catch (e) {
+                showSyncStatus("❌ Yhteysvirhe tallennuksessa", true);
+            }
+        }
+
+        function applyUserPermissions() {
+            if (!userPerms) return;
+            const logo = document.getElementById('corner-logo-container');
+            if (logo) logo.style.display = (userPerms.isAdmin || userPerms.user === "sft") ? 'block' : 'none';
+
+            document.getElementById('btn-user-mgmt').style.display = userPerms.isAdmin ? 'block' : 'none';
+            document.getElementById('btn-group-mgmt').style.display = userPerms.isAdmin ? 'block' : 'none';
+            document.getElementById('btn-import-label').style.display = userPerms.canTools ? 'block' : 'none';
+            document.getElementById('btn-export').style.display = userPerms.canTools ? 'block' : 'none';
+            document.getElementById('btn-add-manual').style.display = userPerms.canEdit ? 'block' : 'none';
+
+            const filter = document.getElementById('group-filter');
+            const dairyF = document.getElementById('dairy-filter');
+            const shopF = document.getElementById('shop-filter');
+
+            if (userPerms.group !== "Kaikki") {
+                filter.value = userPerms.group;
+                filter.disabled = true;
+                document.getElementById('edit-group').disabled = true;
+                document.getElementById('modal-group-select').value = userPerms.group;
+                document.getElementById('modal-group-select').disabled = true;
+            } else {
+                filter.disabled = false;
+                document.getElementById('edit-group').disabled = false;
+                document.getElementById('modal-group-select').disabled = false;
+            }
+
+            if (userPerms.group === "Tilasäiliö" && userPerms.dairy !== "Kaikki") {
+                dairyF.value = userPerms.dairy;
+                dairyF.disabled = true;
+                document.getElementById('edit-dairy').disabled = true;
+            } else {
+                dairyF.disabled = false;
+                document.getElementById('edit-dairy').disabled = false;
+            }
+
+            if (userPerms.group === "Kauppa" && userPerms.shop !== "Kaikki") {
+                shopF.value = userPerms.shop;
+                shopF.disabled = true;
+                document.getElementById('edit-shop-ketju').disabled = true;
+            } else {
+                shopF.disabled = false;
+                document.getElementById('edit-shop-ketju').disabled = false;
+            }
+        }
+
+        // --- KARTAN ALUSTUS ---
+        const FINLAND_CENTER = [63.68, 25.98];
+        const FINLAND_ZOOM = 7;
+        const CUSTOMER_ZOOM = 11;
+
+        const osmPohja = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' });
+        const satelliittiPohja = L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains:['mt0','mt1','mt2','mt3'], attribution: '&copy; Google Maps' });
+
+        const map = L.map('map', { zoomControl: false, minZoom: 6, layers: [osmPohja] }).setView(FINLAND_CENTER, FINLAND_ZOOM);
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+        L.control.layers({ "Kartta": osmPohja, "Satelliitti": satelliittiPohja }, null, { position: 'bottomright' }).addTo(map);
+
+        let namesVisible = false;
+        const nameToggleControl = L.control({ position: 'bottomright' });
+        nameToggleControl.onAdd = function () {
+            const btn = L.DomUtil.create('button', 'name-toggle-btn');
+            btn.innerHTML = '🏷️ Nimet';
+            btn.onclick = function(e) {
+                L.DomEvent.stopPropagation(e);
+                namesVisible = !namesVisible;
+                btn.classList.toggle('active', namesVisible);
+                markers.forEach(m => namesVisible ? m.openTooltip() : m.closeTooltip());
+            };
+            return btn;
+        };
+        nameToggleControl.addTo(map);
 
         const icons = {
             blue: new L.Icon({ iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png', shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41] }),
@@ -567,149 +695,104 @@
             red: new L.Icon({ iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41] })
         };
 
-        if (sessionStorage.getItem('loggedIn') === 'true') {
-            document.getElementById('login-overlay').style.display = 'none';
-            applyUserPermissions();
-            document.getElementById('loading-spinner').style.display = 'flex';
-            syncFromCloud().then(() => {
-                document.getElementById('loading-spinner').style.display = 'none';
-                startAutoSync();
-                handleGroupFilterChange();
-                renderMarkers();
-            });
-        }
+        // --- RYHMÄVALIKOIDEN RAKENNUS ---
+        function rebuildAllGroupSelects() {
+            const groupFilter = document.getElementById('group-filter');
+            const editGroup = document.getElementById('edit-group');
+            const modalGroup = document.getElementById('modal-group-select');
+            const umGroup = document.getElementById('um-group');
+            const curVal = groupFilter.value;
 
-        function toggleMonitoringSection() {
-            const isChecked = document.getElementById('edit-monitoring').checked;
-            document.getElementById('monitoring-date-section').style.display = isChecked ? 'block' : 'none';
-        }
+            groupFilter.innerHTML = `<option value="Kaikki">🌍 Kaikki asiakkaat</option>` +
+                groupsConfig.map(g => `<option value="${escapeHTML(g.id)}">${escapeHTML(g.icon)} ${escapeHTML(g.label)}</option>`).join('');
+            if ([...groupFilter.options].some(o => o.value === curVal)) groupFilter.value = curVal;
 
-        function toggleSubSections() {
-            const group = document.getElementById('edit-group').value;
-            document.getElementById('dairy-section').style.display = (group === "Tilasäiliö") ? 'block' : 'none';
-            document.getElementById('shop-ketju-section').style.display = (group === "Kauppa") ? 'block' : 'none';
-            document.getElementById('btn-machine-card').style.display = (group === "Tilasäiliö") ? 'block' : 'none';
+            const opts = groupsConfig.map(g => `<option value="${escapeHTML(g.id)}">${escapeHTML(g.label)}</option>`).join('');
+            editGroup.innerHTML = opts;
+            modalGroup.innerHTML = opts;
+            umGroup.innerHTML = `<option value="Kaikki">🌍 Kaikki asiakkaat</option>` +
+                groupsConfig.map(g => `<option value="${escapeHTML(g.id)}">${escapeHTML(g.icon)} Vain ${escapeHTML(g.label)}</option>`).join('');
+
+            const tsG = groupsConfig.find(g => g.id === "Tilasäiliö" || g.legacyField === "dairy");
+            if (tsG) {
+                document.getElementById('dairy-filter').innerHTML = `<option value="Kaikki">${escapeHTML(tsG.icon)} Kaikki (${escapeHTML(tsG.subLabel)})</option>` + tsG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+                document.getElementById('edit-dairy').innerHTML = `<option value="-">- Valitse -</option>` + tsG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+                document.getElementById('um-dairy').innerHTML = `<option value="Kaikki">Kaikki</option>` + tsG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+            }
+            const shG = groupsConfig.find(g => g.id === "Kauppa" || g.legacyField === "shopKetju");
+            if (shG) {
+                document.getElementById('shop-filter').innerHTML = `<option value="Kaikki">${escapeHTML(shG.icon)} Kaikki (${escapeHTML(shG.subLabel)})</option>` + shG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+                document.getElementById('edit-shop-ketju').innerHTML = `<option value="-">- Valitse -</option>` + shG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+                document.getElementById('um-shop').innerHTML = `<option value="Kaikki">Kaikki</option>` + shG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+            }
         }
 
         function handleGroupFilterChange() {
             activeColorFilter = null;
-            const group = document.getElementById('group-filter').value;
-            document.getElementById('dairy-filter-container').style.display = (group === "Tilasäiliö") ? 'block' : 'none';
-            document.getElementById('shop-filter-container').style.display = (group === "Kauppa") ? 'block' : 'none';
-            
-            if (group !== "Tilasäiliö") document.getElementById('dairy-filter').value = "Kaikki";
-            if (group !== "Kauppa") document.getElementById('shop-filter').value = "Kaikki";
-            
+            const selectedId = document.getElementById('group-filter').value;
+            const gConfig = groupsConfig.find(g => g.id === selectedId);
+
+            document.getElementById('dairy-filter-container').style.display = 'none';
+            document.getElementById('shop-filter-container').style.display = 'none';
+            document.getElementById('dynamic-sub-filter-container').style.display = 'none';
+
+            if (gConfig && gConfig.subLabel && gConfig.options && gConfig.options.length > 0) {
+                if (gConfig.legacyField === "dairy") {
+                    document.getElementById('dairy-filter-container').style.display = 'block';
+                } else if (gConfig.legacyField === "shopKetju") {
+                    document.getElementById('shop-filter-container').style.display = 'block';
+                } else {
+                    document.getElementById('dynamic-sub-filter-label').innerText = `Valitse ${gConfig.subLabel.toLowerCase()}:`;
+                    document.getElementById('dynamic-sub-filter').innerHTML = `<option value="Kaikki">Kaikki (${escapeHTML(gConfig.subLabel)})</option>` +
+                        gConfig.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+                    document.getElementById('dynamic-sub-filter-container').style.display = 'block';
+                }
+            }
             renderMarkers();
         }
 
         function filterByColor(color) {
-            activeColorFilter = color;
+            activeColorFilter = (activeColorFilter === color) ? null : color;
             renderMarkers();
         }
 
-        function handleSearch() {
-            const query = document.getElementById('search-input').value.toLowerCase();
-            const resultsDiv = document.getElementById('search-results');
-            if (!query) { resultsDiv.style.display = 'none'; return; }
-            
-            const currentFilter = document.getElementById('group-filter').value;
-            const dairyFilter = document.getElementById('dairy-filter').value;
-            const shopFilter = document.getElementById('shop-filter').value;
-            const currentUser = sessionStorage.getItem('currentUser');
-            
-            const filtered = asiakkaat.map((a, i) => ({...a, originalIndex: i})).filter(a => {
-                const matchesSearch = a.name.toLowerCase().includes(query) || a.address.toLowerCase().includes(query);
-                
-                let matchesFilter = (currentFilter === "Kaikki" || a.group === currentFilter || (currentFilter === "Käytönvalvonta" && a.monitoring));
-                
-                if (currentFilter === "Tilasäiliö" && dairyFilter !== "Kaikki") {
-                    if (a.dairy !== dairyFilter) matchesFilter = false;
-                }
-                if (currentFilter === "Kauppa" && shopFilter !== "Kaikki") {
-                    if (a.shopKetju !== shopFilter) matchesFilter = false;
-                }
-                
-                if (currentUser === "Antero" && (a.group !== "Tilasäiliö" || a.dairy !== "Hämeenlinnan Osuusmeijeri")) return false;
-                if (currentUser === "Maitosuomi" && (a.group !== "Tilasäiliö" || a.dairy !== "Maito Suomi")) return false;
-
-                return matchesSearch && matchesFilter;
-            });
-
-            if (filtered.length > 0) {
-                resultsDiv.innerHTML = filtered.map(a => `<div class="search-item" onclick="selectResult(${a.originalIndex})"><strong>${a.name}</strong><span>${a.address}</span></div>`).join('');
-                resultsDiv.style.display = 'block';
-            } else { resultsDiv.style.display = 'none'; }
-        }
-
-        function selectResult(index) {
-            const a = asiakkaat[index];
-            document.getElementById('search-input').value = a.name;
-            document.getElementById('search-results').style.display = 'none';
-            
-            const targetMarker = markers.find(m => {
-                const latlng = m.getLatLng();
-                return latlng.lat === a.lat && latlng.lng === a.lon;
-            });
-
-            if (targetMarker) {
-                const originalIcon = targetMarker.options.icon;
-                const largeIcon = L.icon({
-                    ...originalIcon.options,
-                    iconSize: [50, 82],
-                    iconAnchor: [25, 82],
-                    popupAnchor: [1, -68],
-                    shadowSize: [82, 82]
-                });
-
-                targetMarker.setIcon(largeIcon);
-                setTimeout(() => {
-                    targetMarker.setIcon(originalIcon);
-                }, 3000);
-            }
-
-            let optimalZoom = CUSTOMER_ZOOM;
-            const maxZoom = map.getMaxZoom();
-            
-            for (let z = CUSTOMER_ZOOM; z <= maxZoom; z++) {
-                map.setView([a.lat, a.lon], z, { animate: false });
-                const currentBounds = map.getBounds();
-                const visibleCount = asiakkaat.filter(c => currentBounds.contains([c.lat, c.lon])).length;
-                
-                if (visibleCount <= 15) {
-                    optimalZoom = z;
-                    break;
-                }
-            }
-
-            map.flyTo([a.lat, a.lon], optimalZoom);
-            openPanel(index);
-        }
-
+        // --- NASTOJEN VÄRI (Kronologinen loki + perustiedot) ---
         function getMarkerColor(a) {
             const currentFilter = document.getElementById('group-filter').value;
-            
-            let targetDate = a.lastService;
-            let interval = parseInt(a.interval || 12);
+            let pvmLista = [];
 
-            if (currentFilter === "Käytönvalvonta") {
-                targetDate = a.monitoringDate;
-                interval = 6; 
+            if (a.huoltoLoki && a.huoltoLoki.length > 0) {
+                a.huoltoLoki.forEach(entry => {
+                    if (entry.pvm && entry.pvm !== "-") {
+                        const isKVLog = entry.muistiinpano && entry.muistiinpano.includes("Käytönvalvonta");
+                        if (currentFilter === "Käytönvalvonta") {
+                            if (isKVLog) pvmLista.push(new Date(entry.pvm));
+                        } else {
+                            if (!isKVLog) pvmLista.push(new Date(entry.pvm));
+                        }
+                    }
+                });
             }
 
-            if (!targetDate || targetDate === "-" || targetDate === "") return 'blue';
-            const viimeHuolto = new Date(targetDate);
-            if (isNaN(viimeHuolto.getTime())) return 'blue';
-            
+            if (pvmLista.length === 0) {
+                const backupDate = (currentFilter === "Käytönvalvonta") ? a.monitoringDate : a.lastService;
+                if (backupDate && backupDate !== "-") pvmLista.push(new Date(backupDate));
+            }
+
+            if (pvmLista.length === 0) return 'blue';
+            pvmLista.sort((x, y) => y - x);
+            const tuorein = pvmLista[0];
+            if (isNaN(tuorein.getTime())) return 'blue';
+
             const tänään = new Date();
-            const seuraavaHuolto = new Date(viimeHuolto);
-            seuraavaHuolto.setMonth(seuraavaHuolto.getMonth() + interval);
-            
-            const varoitusRaja = new Date(seuraavaHuolto);
-            varoitusRaja.setMonth(varoitusRaja.getMonth() - 2);
-            
-            if (tänään >= seuraavaHuolto) return 'red';
-            if (tänään >= varoitusRaja) return 'yellow';
+            const interval = (currentFilter === "Käytönvalvonta") ? 6 : parseInt(a.interval || 12);
+            const seuraava = new Date(tuorein);
+            seuraava.setMonth(seuraava.getMonth() + interval);
+            const varoitus = new Date(seuraava);
+            varoitus.setMonth(varoitus.getMonth() - 2);
+
+            if (tänään >= seuraava) return 'red';
+            if (tänään >= varoitus) return 'yellow';
             return 'green';
         }
 
@@ -719,64 +802,115 @@
             const currentFilter = document.getElementById('group-filter').value;
             const dairyFilter = document.getElementById('dairy-filter').value;
             const shopFilter = document.getElementById('shop-filter').value;
-            const currentUser = sessionStorage.getItem('currentUser');
-            
+            const dynFilter = document.getElementById('dynamic-sub-filter').value;
+            const gConfig = groupsConfig.find(g => g.id === currentFilter);
+
             let stats = { green: 0, yellow: 0, red: 0, blue: 0 };
 
             asiakkaat.forEach((a, index) => {
-                if (currentUser === "Antero" && (a.group !== "Tilasäiliö" || a.dairy !== "Hämeenlinnan Osuusmeijeri")) return;
-                if (currentUser === "Maitosuomi" && (a.group !== "Tilasäiliö" || a.dairy !== "Maito Suomi")) return;
-
                 if (currentFilter === "Tilasäiliö" && dairyFilter !== "Kaikki" && a.dairy !== dairyFilter) return;
                 if (currentFilter === "Kauppa" && shopFilter !== "Kaikki" && a.shopKetju !== shopFilter) return;
+                if (gConfig && !gConfig.legacyField && gConfig.subLabel && dynFilter && dynFilter !== "Kaikki") {
+                    const val = (a.customSubValues && a.customSubValues[gConfig.id]) || "-";
+                    if (val !== dynFilter) return;
+                }
 
-                const isMonitoringSearch = (currentFilter === "Käytönvalvonta" && (a.monitoring === true || a.group === "Käytönvalvonta"));
-                const isNormalGroup = (a.group === currentFilter);
-                
-                if (currentFilter === "Kaikki" || isNormalGroup || isMonitoringSearch) {
+                const isKV = (currentFilter === "Käytönvalvonta" && (a.monitoring === true || a.group === "Käytönvalvonta"));
+                if (currentFilter === "Kaikki" || a.group === currentFilter || isKV) {
                     const colorKey = getMarkerColor(a);
                     stats[colorKey]++;
-
                     if (activeColorFilter && colorKey !== activeColorFilter) return;
 
                     const m = L.marker([a.lat, a.lon], { icon: icons[colorKey] }).addTo(map);
-                    
-                    m.bindTooltip(a.name, { 
-                        direction: 'top', 
-                        offset: [0, -35],
-                        permanent: false // Pidetään false, jotta openTooltip/closeTooltip toimii napista
-                    });
-
-                    // Jos nimet ovat päällä renderöinnin aikana, avataan tooltip heti
-                    if (namesVisible) {
-                        m.openTooltip();
-                    }
+                    m.bindTooltip(escapeHTML(a.name), { direction: 'top', offset: [0, -35], permanent: false });
+                    if (namesVisible) m.openTooltip();
 
                     m.on('click', (e) => {
                         if (isRelocating) return;
                         L.DomEvent.stopPropagation(e);
-                        
                         if (!m.isTooltipOpen()) {
-                            markers.forEach(otherM => {
-                                if (otherM !== m && !namesVisible) otherM.closeTooltip();
-                            });
+                            markers.forEach(other => { if (other !== m && !namesVisible) other.closeTooltip(); });
                             m.openTooltip();
                         } else {
                             map.flyTo([a.lat, a.lon], CUSTOMER_ZOOM);
                             openPanel(index);
                         }
                     });
-
                     markers.push(m);
                 }
             });
-            
-            const total = stats.green + stats.yellow + stats.red + stats.blue;
+
             document.getElementById('count-green').innerText = stats.green;
             document.getElementById('count-yellow').innerText = stats.yellow;
             document.getElementById('count-red').innerText = stats.red;
             document.getElementById('count-blue').innerText = stats.blue;
-            document.getElementById('count-total').innerText = total;
+            document.getElementById('count-total').innerText = stats.green + stats.yellow + stats.red + stats.blue;
+        }
+
+        // --- HAKU ---
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const resultsDiv = document.getElementById('search-results');
+            if (!query) { resultsDiv.style.display = 'none'; return; }
+
+            const currentFilter = document.getElementById('group-filter').value;
+            const dairyFilter = document.getElementById('dairy-filter').value;
+            const shopFilter = document.getElementById('shop-filter').value;
+
+            const filtered = asiakkaat.map((a, i) => ({ ...a, originalIndex: i })).filter(a => {
+                const matchText = a.name.toLowerCase().includes(query) || a.address.toLowerCase().includes(query);
+                if (!matchText) return false;
+                if (currentFilter === "Tilasäiliö" && dairyFilter !== "Kaikki" && a.dairy !== dairyFilter) return false;
+                if (currentFilter === "Kauppa" && shopFilter !== "Kaikki" && a.shopKetju !== shopFilter) return false;
+                return (currentFilter === "Kaikki" || a.group === currentFilter || (currentFilter === "Käytönvalvonta" && a.monitoring));
+            });
+
+            if (filtered.length > 0) {
+                resultsDiv.innerHTML = filtered.map(a =>
+                    `<div class="search-item" onclick="selectResult(${a.originalIndex})"><strong>${escapeHTML(a.name)}</strong><span>${escapeHTML(a.address)}</span></div>`
+                ).join('');
+                resultsDiv.style.display = 'block';
+            } else {
+                resultsDiv.style.display = 'none';
+            }
+        }
+
+        function selectResult(index) {
+            const a = asiakkaat[index];
+            document.getElementById('search-input').value = a.name;
+            document.getElementById('search-results').style.display = 'none';
+            map.flyTo([a.lat, a.lon], CUSTOMER_ZOOM);
+            openPanel(index);
+        }
+
+        // --- ASIAKASKORTTI ---
+        function toggleMonitoringSection() {
+            document.getElementById('monitoring-date-section').style.display = document.getElementById('edit-monitoring').checked ? 'block' : 'none';
+        }
+
+        function toggleSubSections() {
+            const selectedId = document.getElementById('edit-group').value;
+            const gConfig = groupsConfig.find(g => g.id === selectedId);
+            document.getElementById('dairy-section').style.display = 'none';
+            document.getElementById('shop-ketju-section').style.display = 'none';
+            document.getElementById('dynamic-sub-edit-section').style.display = 'none';
+            document.getElementById('btn-machine-card').style.display = (selectedId === "Tilasäiliö") ? 'block' : 'none';
+
+            if (gConfig && gConfig.subLabel && gConfig.options && gConfig.options.length > 0) {
+                if (gConfig.legacyField === "dairy") {
+                    document.getElementById('dairy-section').style.display = 'block';
+                } else if (gConfig.legacyField === "shopKetju") {
+                    document.getElementById('shop-ketju-section').style.display = 'block';
+                } else {
+                    document.getElementById('dynamic-sub-edit-label').innerText = gConfig.subLabel;
+                    const sel = document.getElementById('edit-dynamic-sub');
+                    sel.innerHTML = `<option value="-">- Valitse -</option>` + gConfig.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+                    if (currentIndex !== null && asiakkaat[currentIndex].customSubValues) {
+                        sel.value = asiakkaat[currentIndex].customSubValues[gConfig.id] || "-";
+                    }
+                    document.getElementById('dynamic-sub-edit-section').style.display = 'block';
+                }
+            }
         }
 
         function openPanel(index) {
@@ -785,241 +919,193 @@
             document.getElementById('disp-name').innerText = a.name;
             document.getElementById('disp-address').innerText = a.address;
             document.getElementById('edit-group').value = a.group || "muut";
-            
             toggleSubSections();
+
             document.getElementById('edit-dairy').value = a.dairy || "-";
             document.getElementById('edit-shop-ketju').value = a.shopKetju || "-";
-
-            const monitoringCheckbox = document.getElementById('edit-monitoring');
-            monitoringCheckbox.checked = a.monitoring || false;
+            document.getElementById('edit-monitoring').checked = Boolean(a.monitoring);
             toggleMonitoringSection();
 
-            const serviceDateInput = document.getElementById('edit-service-date');
-            if (a.lastService && a.lastService !== "-" && a.lastService !== "") {
-                const d = new Date(a.lastService);
-                if (!isNaN(d.getTime())) {
-                    serviceDateInput.value = d.toISOString().split('T')[0];
-                } else { serviceDateInput.value = ""; }
-            } else { serviceDateInput.value = ""; }
-
-            const monitoringDateInput = document.getElementById('edit-monitoring-date');
-            if (a.monitoringDate && a.monitoringDate !== "-" && a.monitoringDate !== "") {
-                const dm = new Date(a.monitoringDate);
-                if (!isNaN(dm.getTime())) {
-                    monitoringDateInput.value = dm.toISOString().split('T')[0];
-                } else { monitoringDateInput.value = ""; }
-            } else { monitoringDateInput.value = ""; }
-
+            document.getElementById('edit-service-date').value = (a.lastService && a.lastService !== "-") ? a.lastService.split('T')[0] : "";
+            document.getElementById('edit-monitoring-date').value = (a.monitoringDate && a.monitoringDate !== "-") ? a.monitoringDate.split('T')[0] : "";
             document.getElementById('edit-notes').value = a.notes || "";
             document.getElementById('edit-interval').value = a.interval || "12";
+
+            // Oikeuksien tarkistus
+            const canEdit = userPerms ? userPerms.canEdit : true;
+            const filter = document.getElementById('group-filter').value;
+            document.getElementById('btn-save-changes').style.display = canEdit ? 'block' : 'none';
+            document.getElementById('btn-delete-customer').style.display = canEdit ? 'block' : 'none';
+            document.getElementById('btn-edit-address').style.display = canEdit ? 'inline-block' : 'none';
+            document.getElementById('btn-edit-name').style.display = canEdit ? 'inline-block' : 'none';
+            document.getElementById('btn-mark-service').style.display = (canEdit && filter !== "Käytönvalvonta") ? 'block' : 'none';
+            document.getElementById('btn-mark-kv').style.display = (canEdit && filter === "Käytönvalvonta") ? 'block' : 'none';
+
+            renderHistory(index);
             document.getElementById('info-panel').classList.add('active');
         }
 
-        // --- KONEKORTTI TOIMINNOT ---
-        function openMachineCard() {
-            if (currentIndex === null) return;
-            const a = asiakkaat[currentIndex];
-            document.getElementById('mc-cust-name').innerText = a.name;
-            const fields = ["merkki", "malli", "vuosi", "pesuri", "kompressori", "kylmaaine", "maara", "sekoitin", "pesupumppu", "tyhjennys", "aine", "vesiv", "anturi", "lauhdpuhallin", "lauhdohjaus", "magneettiv", "kuivain", "alijaahdv", "paisuntav", "oljy", "esijaahd", "lto", "saadin", "lisatieto"];
-            fields.forEach(f => {
-                document.getElementById('mc-' + f).value = a.machineCard ? (a.machineCard[f] || "") : "";
-            });
-            document.getElementById('machine-card-panel').classList.add('active');
-        }
-
-        function closeMachineCard() {
-            document.getElementById('machine-card-panel').classList.remove('active');
-        }
-
-        function renameCustomer() {
-            if (currentIndex === null) return;
-            const uusiNimi = prompt("Anna uusi nimi asiakkaalle:", asiakkaat[currentIndex].name);
-            if (uusiNimi && uusiNimi.trim() !== "") {
-                asiakkaat[currentIndex].name = uusiNimi.trim();
-                document.getElementById('disp-name').innerText = asiakkaat[currentIndex].name;
-                updateStorage();
-                syncToCloud(); 
-            }
-        }
-
-        function markAsServiced() {
-            if (currentIndex !== null) {
-                const tänään = new Date().toISOString().split('T')[0];
-                asiakkaat[currentIndex].isServiced = true;
-                asiakkaat[currentIndex].lastService = tänään;
-                updateStorage();
-                openPanel(currentIndex);
-                syncToCloud(); 
-            }
-        }
-
-        function saveChanges() {
-            if (currentIndex !== null) {
-                const a = asiakkaat[currentIndex];
-                a.notes = document.getElementById('edit-notes').value;
-                a.interval = document.getElementById('edit-interval').value;
-                a.group = document.getElementById('edit-group').value;
-                a.dairy = (a.group === "Tilasäiliö") ? document.getElementById('edit-dairy').value : "-";
-                a.shopKetju = (a.group === "Kauppa") ? document.getElementById('edit-shop-ketju').value : "-";
-                const isMonitoring = document.getElementById('edit-monitoring').checked;
-                a.monitoring = isMonitoring;
-                a.monitoringDate = isMonitoring ? (document.getElementById('edit-monitoring-date').value || "-") : "-";
-                const uusiPvm = document.getElementById('edit-service-date').value;
-                if (uusiPvm) {
-                    a.lastService = uusiPvm;
-                    a.isServiced = true;
-                } else {
-                    a.lastService = "-";
-                    a.isServiced = false;
-                }
-                if (document.getElementById('machine-card-panel').classList.contains('active')) {
-                    a.machineCard = {};
-                    const fields = ["merkki", "malli", "vuosi", "pesuri", "kompressori", "kylmaaine", "maara", "sekoitin", "pesupumppu", "tyhjennys", "aine", "vesiv", "anturi", "lauhdpuhallin", "lauhdohjaus", "magneettiv", "kuivain", "alijaahdv", "paisuntav", "oljy", "esijaahd", "lto", "saadin", "lisatieto"];
-                    fields.forEach(f => {
-                        a.machineCard[f] = document.getElementById('mc-' + f).value;
-                    });
-                }
-                updateStorage();
-                alert("Tiedot tallennettu!");
-                closePanel();
-                closeMachineCard();
-                syncToCloud(); 
-            }
-        }
-
-        function closePanel() { 
-            document.getElementById('info-panel').classList.remove('active'); 
-            currentIndex = null; 
+        function closePanel() {
+            document.getElementById('info-panel').classList.remove('active');
+            currentIndex = null;
             isRelocating = false;
             document.getElementById('map').classList.remove('map-select-active');
             document.getElementById('btn-edit-address').innerText = "✏️ Muokkaa osoitetta";
-            
             if (!namesVisible) markers.forEach(m => m.closeTooltip());
-            map.flyTo(FINLAND_CENTER, FINLAND_ZOOM);
         }
 
-        function openGroupModal(customerData) {
-            pendingNewCustomer = customerData;
-            document.getElementById('group-modal').style.display = 'flex';
-        }
+        async function saveChanges() {
+            if (currentIndex === null) return;
+            const a = asiakkaat[currentIndex];
+            a.notes = document.getElementById('edit-notes').value;
+            a.interval = document.getElementById('edit-interval').value;
+            a.group = document.getElementById('edit-group').value;
+            a.dairy = (a.group === "Tilasäiliö") ? document.getElementById('edit-dairy').value : "-";
+            a.shopKetju = (a.group === "Kauppa") ? document.getElementById('edit-shop-ketju').value : "-";
 
-        function confirmGroupSelection() {
-            const group = document.getElementById('modal-group-select').value;
-            if (pendingNewCustomer) {
-                pendingNewCustomer.group = group;
-                if (group === "Käytönvalvonta") pendingNewCustomer.monitoring = true;
-                asiakkaat.push(pendingNewCustomer);
-                updateStorage();
-                openPanel(asiakkaat.length - 1);
-                syncToCloud(); 
+            const gConfig = groupsConfig.find(g => g.id === a.group);
+            if (gConfig && !gConfig.legacyField && gConfig.subLabel) {
+                if (!a.customSubValues) a.customSubValues = {};
+                a.customSubValues[gConfig.id] = document.getElementById('edit-dynamic-sub').value;
             }
-            document.getElementById('group-modal').style.display = 'none';
-            pendingNewCustomer = null;
+
+            const isMon = document.getElementById('edit-monitoring').checked;
+            a.monitoring = isMon;
+            a.monitoringDate = isMon ? (document.getElementById('edit-monitoring-date').value || "-") : "-";
+
+            const srvDate = document.getElementById('edit-service-date').value;
+            if (srvDate) { a.lastService = srvDate; a.isServiced = true; }
+            else { a.lastService = "-"; a.isServiced = false; }
+
+            if (document.getElementById('machine-card-panel').classList.contains('active')) {
+                a.machineCard = {};
+                const fields = ["merkki","malli","vuosi","pesuri","kompressori","kylmaaine","maara","sekoitin","pesupumppu","tyhjennys","aine","vesiv","anturi","lauhdpuhallin","lauhdohjaus","magneettiv","kuivain","alijaahdv","paisuntav","oljy","esijaahd","lto","saadin","lisatieto"];
+                fields.forEach(f => { a.machineCard[f] = document.getElementById('mc-' + f).value; });
+            }
+
+            localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+            renderMarkers();
+            closePanel();
+            closeMachineCard();
+            await saveSingleClientToCloud(a);
         }
 
-        document.getElementById('excel-upload').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            if (file.name.endsWith('.json')) {
-                reader.onload = function(evt) {
-                    try {
-                        const importedData = JSON.parse(evt.target.result);
-                        if (Array.isArray(importedData)) {
-                            asiakkaat = importedData;
-                            document.getElementById('status-text').innerText = "JSON ladattu!";
-                            updateStorage();
-                            syncToCloud();
-                        } else {
-                            alert("Virheellinen JSON-muoto.");
-                        }
-                    } catch (err) {
-                        alert("JSON-tiedoston luku epäonnistui.");
-                    }
-                };
-                reader.readAsText(file);
-                return;
+        // --- SUORITTAJAN KIRJAUS & HUOLTOHISTORIA ---
+        let techNames = JSON.parse(localStorage.getItem('sft_v2_techNames')) || [];
+        let logActionType = "";
+
+        document.getElementById('btn-mark-service').onclick = () => {
+            logActionType = "huolto";
+            document.getElementById('edit-service-date').value = new Date().toISOString().split('T')[0];
+            openTechModal("Huollon suorittaja", "#28a745");
+        };
+        document.getElementById('btn-mark-kv').onclick = () => {
+            logActionType = "kv";
+            document.getElementById('edit-monitoring-date').value = new Date().toISOString().split('T')[0];
+            openTechModal("Käytönvalvonnan suorittaja", "#6f42c1");
+        };
+
+        function openTechModal(title, color) {
+            const t = document.getElementById('pro-modal-title');
+            t.innerText = title; t.style.color = color;
+            const inp = document.getElementById('pro-search-input');
+            inp.value = "";
+            document.getElementById('pro-name-modal').style.display = 'flex';
+            renderTechList();
+            inp.focus();
+        }
+
+        function renderTechList() {
+            const filter = document.getElementById('pro-search-input').value.toLowerCase();
+            const listDiv = document.getElementById('pro-name-list');
+            listDiv.innerHTML = techNames.filter(n => n.toLowerCase().includes(filter)).map(name =>
+                `<div style="padding:10px; border-bottom:1px solid #eee; cursor:pointer; background:white; font-weight:500;" onclick="confirmTech('${escapeHTML(name)}')">${escapeHTML(name)}</div>`
+            ).join('');
+        }
+
+        document.getElementById('pro-search-input').oninput = renderTechList;
+        document.getElementById('pro-cancel-btn').onclick = () => document.getElementById('pro-name-modal').style.display = 'none';
+        document.getElementById('pro-confirm-btn').onclick = () => {
+            const val = document.getElementById('pro-search-input').value.trim();
+            if (!val) return alert("Kirjoita tai valitse nimi!");
+            if (!techNames.includes(val)) {
+                techNames.push(val); techNames.sort();
+                localStorage.setItem('sft_v2_techNames', JSON.stringify(techNames));
             }
-            reader.onload = async function(evt) {
-                const data = evt.target.result;
-                const workbook = XLSX.read(data, { type: 'binary' });
-                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
-                document.getElementById('status-text').innerText = "Käsitellään...";
-                for (let r of rows) {
-                    let lat = r.Lat || r.lat;
-                    let lon = r.Lon || r.lon;
-                    let osoite = r.Osoite || r.osoite || "";
-                    const parseExcelDate = (val) => {
-                        if (!val || val === "-") return "-";
-                        let d = typeof val === 'number' ? new Date((val - 25569) * 86400 * 1000) : new Date(val);
-                        return (!isNaN(d.getTime()) && d.getFullYear() > 1970) ? d.toISOString().split('T')[0] : "-";
-                    };
-                    if (!lat || !lon) {
-                        if (osoite) {
-                            try {
-                                await new Promise(res => setTimeout(res, 800));
-                                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(osoite)}`);
-                                const geoData = await res.json();
-                                if (geoData[0]) {
-                                    lat = parseFloat(geoData[0].lat);
-                                    lon = parseFloat(geoData[0].lon);
-                                }
-                            } catch (err) { console.error("Geokoodaus epäonnistui", err); }
-                        }
-                    }
-                    if (lat && lon) {
-                        const uudetTiedot = {
-                            name: r.Nimi || r.nimi || "Nimetön",
-                            address: osoite || "-",
-                            lastService: parseExcelDate(r["Viimeisin huolto"] || r.huolto),
-                            monitoringDate: parseExcelDate(r["Käytönvalvonta tehty"]),
-                            notes: r.Muistiinpanot || r.muistiinpanot || "",
-                            interval: r["Huoltoväli (kk)"] || r.interval || "12",
-                            group: r.Ryhmä || r.ryhma || "muut",
-                            dairy: r.Meijeri || "-",
-                            shopKetju: r.Ketju || "-",
-                            lat: parseFloat(lat),
-                            lon: parseFloat(lon),
-                            isServiced: r["Huollettu"] === "Kyllä",
-                            monitoring: r["Käytönvalvonta"] === "Kyllä"
-                        };
-                        const olemassaOlevaIndeksi = asiakkaat.findIndex(a => a.name.toLowerCase() === uudetTiedot.name.toLowerCase());
-                        if (olemassaOlevaIndeksi !== -1) {
-                            asiakkaat[olemassaOlevaIndeksi] = uudetTiedot;
-                        } else {
-                            asiakkaat.push(uudetTiedot);
-                        }
-                    }
-                }
-                document.getElementById('status-text').innerText = "Excel ladattu!";
-                updateStorage();
-                syncToCloud(); 
-            };
-            reader.readAsBinaryString(file);
-        });
+            confirmTech(val);
+        };
+
+        async function confirmTech(techName) {
+            if (currentIndex === null) return;
+            const a = asiakkaat[currentIndex];
+            const dateVal = (logActionType === "kv") ? document.getElementById('edit-monitoring-date').value : document.getElementById('edit-service-date').value;
+            const pvm = dateVal || new Date().toISOString().split('T')[0];
+            const noteText = (logActionType === "kv" ? "Käytönvalvonta" : "Määräaikaishuolto") + " - Suorittaja: " + techName;
+
+            if (logActionType === "kv") { a.monitoringDate = pvm; a.monitoring = true; }
+            else { a.lastService = pvm; a.isServiced = true; }
+
+            if (!a.huoltoLoki) a.huoltoLoki = [];
+            a.huoltoLoki.unshift({ pvm: pvm, muistiinpano: noteText, id: Date.now() });
+
+            document.getElementById('pro-name-modal').style.display = 'none';
+            localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+            renderMarkers();
+            renderHistory(currentIndex);
+            await saveSingleClientToCloud(a);
+        }
+
+        function renderHistory(index) {
+            const a = asiakkaat[index];
+            const listDiv = document.getElementById('history-list');
+            listDiv.innerHTML = "";
+            if (a.huoltoLoki && a.huoltoLoki.length > 0) {
+                const sorted = [...a.huoltoLoki].sort((x, y) => new Date(y.pvm) - new Date(x.pvm));
+                sorted.forEach(entry => {
+                    const isKV = entry.muistiinpano && entry.muistiinpano.includes("Käytönvalvonta");
+                    const color = isKV ? "#6f42c1" : "#28a745";
+                    const div = document.createElement('div');
+                    div.style.cssText = `border-left:4px solid ${color}; background:white; margin-bottom:6px; padding:8px; border-radius:4px; position:relative;`;
+                    div.innerHTML = `<div style="font-size:11px; color:#666; font-weight:bold;">${new Date(entry.pvm).toLocaleDateString('fi-FI')}</div>
+                                     <div style="font-size:12px; color:${color}; font-weight:600;">${escapeHTML(entry.muistiinpano)}</div>`;
+                    listDiv.appendChild(div);
+                });
+            } else {
+                listDiv.innerHTML = '<div style="color:#999; font-size:12px; text-align:center; padding:8px;">Ei merkintöjä.</div>';
+            }
+        }
+
+        // --- UUSI ASIAKAS, MUOKKAUS & POISTO ---
+        async function renameCustomer() {
+            if (currentIndex === null) return;
+            const uusi = prompt("Anna uusi nimi asiakkaalle:", asiakkaat[currentIndex].name);
+            if (uusi && uusi.trim()) {
+                asiakkaat[currentIndex].name = uusi.trim();
+                document.getElementById('disp-name').innerText = uusi.trim();
+                renderMarkers();
+                await saveSingleClientToCloud(asiakkaat[currentIndex]);
+            }
+        }
 
         async function updateCustomerAddress() {
             if (currentIndex === null) return;
-            const choice = confirm("Haluatko valita uuden sijainnin suoraan kartalta?");
-            if (choice) {
+            if (confirm("Haluatko valita uuden sijainnin suoraan kartalta?")) {
                 isRelocating = true;
                 document.getElementById('map').classList.add('map-select-active');
                 document.getElementById('btn-edit-address').innerText = "📍 KLIKKAA UUTTA KOHTAA KARTALTA";
             } else {
-                const uusiOsoite = prompt("Anna uusi osoite:", asiakkaat[currentIndex].address);
-                if (uusiOsoite) {
-                    try {
-                        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(uusiOsoite)}`);
-                        const data = await res.json();
-                        if (data && data[0]) {
-                            asiakkaat[currentIndex].address = data[0].display_name;
-                            asiakkaat[currentIndex].lat = parseFloat(data[0].lat);
-                            asiakkaat[currentIndex].lon = parseFloat(data[0].lon);
-                            updateStorage();
-                            openPanel(currentIndex);
-                            syncToCloud(); 
-                        }
-                    } catch (e) { alert("Haku epäonnistui."); }
+                const osoite = prompt("Anna uusi osoite:", asiakkaat[currentIndex].address);
+                if (osoite) {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(osoite)}`);
+                    const data = await res.json();
+                    if (data && data[0]) {
+                        asiakkaat[currentIndex].address = data[0].display_name;
+                        asiakkaat[currentIndex].lat = parseFloat(data[0].lat);
+                        asiakkaat[currentIndex].lon = parseFloat(data[0].lon);
+                        renderMarkers();
+                        openPanel(currentIndex);
+                        await saveSingleClientToCloud(asiakkaat[currentIndex]);
+                    }
                 }
             }
         }
@@ -1029,436 +1115,908 @@
             if (!nimi) return;
             const osoite = prompt("Asiakkaan osoite:");
             if (!osoite) return;
-            try {
-                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(osoite)}`);
-                const data = await res.json();
-                if (data && data[0]) {
-                    const lat = parseFloat(data[0].lat);
-                    const lon = parseFloat(data[0].lon);
-                    openGroupModal({ name: nimi, address: data[0].display_name, lastService: "-", monitoringDate: "-", notes: "", interval: "12", group: "muut", dairy: "-", shopKetju: "-", monitoring: false, lat: lat, lon: lon, isServiced: false });
-                }
-            } catch (e) { alert("Virhe."); }
-        }
-
-        function deleteSingleCustomer() {
-            if (currentIndex !== null && confirm("Poistetaanko asiakas?")) {
-                asiakkaat.splice(currentIndex, 1);
-                updateStorage();
-                closePanel();
-                closeMachineCard();
-                syncToCloud(); 
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(osoite)}`);
+            const data = await res.json();
+            if (data && data[0]) {
+                openGroupModal({
+                    id: "id_" + Date.now(), name: nimi.trim(), address: data[0].display_name,
+                    lastService: "-", monitoringDate: "-", notes: "", interval: "12",
+                    group: "muut", dairy: "-", shopKetju: "-", monitoring: false,
+                    lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), isServiced: false
+                });
+            } else {
+                alert("Osoitetta ei löytynyt.");
             }
         }
 
-        function toggleSettings() {
-            const menu = document.getElementById('settings-menu');
-            menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+        function openGroupModal(cust) {
+            pendingNewCustomer = cust;
+            document.getElementById('group-modal').style.display = 'flex';
         }
 
-        function clearAllData() {
-            if(confirm("⚠️ Oletko varma? Tämä poistaa asiakkaat VAIN sinun näytöltäsi tässä istunnossa. Pilvi säilyy ennallaan.")) {
-                asiakkaat = [];
-                updateStorage();
-                toggleSettings();
-                alert("Kartta tyhjennetty paikallisesti.");
+        async function confirmGroupSelection() {
+            const group = document.getElementById('modal-group-select').value;
+            document.getElementById('group-modal').style.display = 'none';
+            if (pendingNewCustomer) {
+                pendingNewCustomer.group = group;
+                if (group === "Käytönvalvonta") pendingNewCustomer.monitoring = true;
+                if (userPerms && userPerms.group === "Tilasäiliö" && userPerms.dairy !== "Kaikki") pendingNewCustomer.dairy = userPerms.dairy;
+                if (userPerms && userPerms.group === "Kauppa" && userPerms.shop !== "Kaikki") pendingNewCustomer.shopKetju = userPerms.shop;
+                asiakkaat.push(pendingNewCustomer);
+                const newIdx = asiakkaat.length - 1;
+                pendingNewCustomer = null;
+                renderMarkers();
+                openPanel(newIdx);
+                await saveSingleClientToCloud(asiakkaat[newIdx]);
             }
         }
 
-        function updateStorage() {
-            localStorage.setItem('mapClients', JSON.stringify(asiakkaat));
+        async function deleteSingleCustomer() {
+            if (currentIndex === null || !confirm("Poistetaanko asiakas pysyvästi?")) return;
+            const removed = asiakkaat.splice(currentIndex, 1)[0];
+            closePanel();
+            closeMachineCard();
             renderMarkers();
+            showSyncStatus("⏳ Poistetaan...");
+            await apiCall({ action: "deleteOneClient", token: authToken, clientId: removed.id });
+            showSyncStatus("✅ Poistettu pilvestä");
         }
+
+        // --- KONEKORTTI ---
+        function openMachineCard() {
+            if (currentIndex === null) return;
+            const a = asiakkaat[currentIndex];
+            document.getElementById('mc-cust-name').innerText = a.name;
+            const fields = ["merkki","malli","vuosi","pesuri","kompressori","kylmaaine","maara","sekoitin","pesupumppu","tyhjennys","aine","vesiv","anturi","lauhdpuhallin","lauhdohjaus","magneettiv","kuivain","alijaahdv","paisuntav","oljy","esijaahd","lto","saadin","lisatieto"];
+            fields.forEach(f => { document.getElementById('mc-' + f).value = (a.machineCard && a.machineCard[f]) ? a.machineCard[f] : ""; });
+            document.getElementById('machine-card-panel').classList.add('active');
+        }
+        function closeMachineCard() { document.getElementById('machine-card-panel').classList.remove('active'); }
+
+        // --- EXCEL TUONTI JA VIENTI ---
+        document.getElementById('excel-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(evt) {
+                document.getElementById('loading-text').innerText = "Tuodaan asiakkaita tietokantaan...";
+                document.getElementById('loading-spinner').style.display = 'flex';
+                try {
+                    let importedList = [];
+                    if (file.name.endsWith('.json')) {
+                        importedList = JSON.parse(evt.target.result);
+                    } else {
+                        const wb = XLSX.read(evt.target.result, { type: 'binary' });
+                        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                        for (let r of rows) {
+                            const lat = parseFloat(r.Lat || r.lat);
+                            const lon = parseFloat(r.Lon || r.lon);
+                            if (lat && lon) {
+                                importedList.push({
+                                    id: "id_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
+                                    name: r.Nimi || r.nimi || "Nimetön",
+                                    address: r.Osoite || r.osoite || "-",
+                                    group: r.Ryhmä || r.ryhma || "muut",
+                                    dairy: r.Meijeri || "-",
+                                    shopKetju: r.Ketju || "-",
+                                    lastService: r["Viimeisin huolto"] || "-",
+                                    monitoringDate: r["Käytönvalvonta tehty"] || "-",
+                                    interval: String(r["Huoltoväli (kk)"] || "12"),
+                                    isServiced: r["Huollettu"] === "Kyllä",
+                                    monitoring: r["Käytönvalvonta"] === "Kyllä",
+                                    notes: r.Muistiinpanot || "",
+                                    lat: lat, lon: lon
+                                });
+                            }
+                        }
+                    }
+                    if (importedList.length > 0) {
+                        await apiCall({ action: "bulkImport", token: authToken, clients: importedList });
+                        await loadAllFromCloud();
+                        alert(`Tuotiin ${importedList.length} asiakasta uuteen tietokantaan!`);
+                    }
+                } catch (err) {
+                    alert("Tuonti epäonnistui: " + err.message);
+                } finally {
+                    document.getElementById('loading-spinner').style.display = 'none';
+                    document.getElementById('loading-text').innerText = "Haetaan tietoja pilvestä...";
+                }
+            };
+            if (file.name.endsWith('.json')) reader.readAsText(file);
+            else reader.readAsBinaryString(file);
+        });
 
         function exportToExcel() {
             if (asiakkaat.length === 0) return alert("Ei tietoja!");
-            const exportData = asiakkaat.map(a => {
-                const mc = a.machineCard || {};
-                return {
-                    "Nimi": a.name, "Osoite": a.address, "Ryhmä": a.group, "Meijeri": a.dairy || "-", "Ketju": a.shopKetju || "-",
-                    "Viimeisin huolto": a.lastService, "Käytönvalvonta tehty": a.monitoringDate || "-", "Huoltoväli (kk)": a.interval, 
-                    "Huollettu": a.isServiced ? "Kyllä" : "Ei", "Käytönvalvonta": a.monitoring ? "Kyllä" : "Ei",
-                    "Merkki": mc.merkki || "", "Malli": mc.malli || "", "Asennusvuosi": mc.vuosi || "", "Pesuri": mc.pesuri || "",
-                    "Kompressori": mc.kompressori || "", "Kylmäaine": mc.kylmaaine || "", "Kylmäaine määrä": mc.maara || "",
-                    "Sekoitinmoottori": mc.sekoitin || "", "Pesurin pumppu": mc.pesupumppu || "", "Tyhjennysventtiili": mc.tyhjennys || "",
-                    "Pesuainepumppu": mc.aine || "", "Vesiventtiili": mc.vesiv || "", "Lämpötila-anturi": mc.anturi || "",
-                    "Lauhdutinpuhallin": mc.lauhdpuhallin || "", "Lauhdutin puhallin ohjaus": mc.lauhdohjaus || "",
-                    "Magneettiventtiili": mc.magneettiv || "", "Kuivain": mc.kuivain || "", "Alijäähdytys venttiili": mc.alijaahdv || "",
-                    "Paisuntaventtiili": mc.paisuntav || "", "Öljy": mc.oljy || "", "Esijäähdytys": mc.esijaahd || "",
-                    "LTO": mc.lto || "", "Koneikkosäädin": mc.saadin || "", "Lisätieto": mc.lisatieto || "",
-                    "Lat": a.lat, "Lon": a.lon, "Muistiinpanot": a.notes
-                };
-            });
-            const worksheet = XLSX.utils.json_to_sheet(exportData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Asiakkaat");
-            XLSX.writeFile(workbook, "Asiakkaat_Varmuuskopio.xlsx");
-            localStorage.setItem('lastBackupDate', new Date().toISOString().split('T')[0]);
-            renderMarkers();
+            const exportData = asiakkaat.map(a => ({
+                "Nimi": a.name, "Osoite": a.address, "Ryhmä": a.group, "Meijeri": a.dairy || "-", "Ketju": a.shopKetju || "-",
+                "Viimeisin huolto": a.lastService, "Käytönvalvonta tehty": a.monitoringDate || "-", "Huoltoväli (kk)": a.interval,
+                "Huollettu": a.isServiced ? "Kyllä" : "Ei", "Käytönvalvonta": a.monitoring ? "Kyllä" : "Ei",
+                "Lat": a.lat, "Lon": a.lon, "Muistiinpanot": a.notes
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Asiakkaat");
+            XLSX.writeFile(wb, "Asiakkaat_V2_Varmuuskopio.xlsx");
         }
 
-        map.on('click', async (e) => {
-            const lat = e.latlng.lat;
-            const lon = e.latlng.lng;
-            const currentZoom = Math.round(map.getZoom());
-            
-            // Suljetaan vain tooltipit joita ei ole "pakotettu" napista päälle
-            if (!namesVisible) markers.forEach(m => m.closeTooltip());
+        // --- KÄYTTÄJÄHALLINTA (PALVELINPOHJAINEN) ---
+        async function openUserMgmt() {
+            document.getElementById('user-mgmt-modal').style.display = 'flex';
+            resetUmForm();
+            await refreshUserList();
+        }
+        function closeUserMgmt() { document.getElementById('user-mgmt-modal').style.display = 'none'; }
+        function toggleUmSubFilters() {
+            const g = document.getElementById('um-group').value;
+            document.getElementById('um-dairy-wrap').style.display = (g === "Tilasäiliö") ? 'block' : 'none';
+            document.getElementById('um-shop-wrap').style.display = (g === "Kauppa") ? 'block' : 'none';
+        }
+        async function refreshUserList() {
+            const listDiv = document.getElementById('um-user-list');
+            listDiv.innerHTML = "Ladataan käyttäjiä...";
+            const res = await apiCall({ action: "getUsers", token: authToken });
+            if (res.status === "ok") {
+                listDiv.innerHTML = res.users.map(u => `
+                    <div class="um-user-card">
+                        <div>
+                            <strong>👤 ${escapeHTML(u.user)}</strong>
+                            <span style="font-size:12px; color:#666; display:block;">Ryhmä: ${escapeHTML(u.group)} • ${u.canEdit ? 'Muokkaus' : 'Vain luku'}</span>
+                        </div>
+                        <div>
+                            <button style="background:#ffc107; border:none; padding:5px 8px; border-radius:5px; cursor:pointer;" onclick='fillUserForm(${JSON.stringify(u)})'>✏️</button>
+                            ${!u.isAdmin ? `<button style="background:#dc3545; color:white; border:none; padding:5px 8px; border-radius:5px; cursor:pointer;" onclick="removeUser('${escapeHTML(u.user)}')">🗑️</button>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        function fillUserForm(u) {
+            document.getElementById('um-username').value = u.user;
+            document.getElementById('um-password').value = "";
+            document.getElementById('um-group').value = u.group;
+            toggleUmSubFilters();
+            document.getElementById('um-dairy').value = u.dairy || "Kaikki";
+            document.getElementById('um-shop').value = u.shop || "Kaikki";
+            document.getElementById('um-can-edit').checked = u.canEdit;
+            document.getElementById('um-can-tools').checked = u.canTools;
+        }
+        function resetUmForm() {
+            document.getElementById('um-username').value = "";
+            document.getElementById('um-password').value = "";
+            document.getElementById('um-group').value = "Kaikki";
+            toggleUmSubFilters();
+            document.getElementById('um-can-edit').checked = true;
+            document.getElementById('um-can-tools').checked = false;
+        }
+        async function saveUserAccount() {
+            const user = document.getElementById('um-username').value.trim();
+            const pass = document.getElementById('um-password').value;
+            const group = document.getElementById('um-group').value;
+            const dairy = (group === "Tilasäiliö") ? document.getElementById('um-dairy').value : "Kaikki";
+            const shop = (group === "Kauppa") ? document.getElementById('um-shop').value : "Kaikki";
+            const canEdit = document.getElementById('um-can-edit').checked;
+            const canTools = document.getElementById('um-can-tools').checked;
+            if (!user) return alert("Anna käyttäjätunnus!");
 
+            const res = await apiCall({ action: "saveUser", token: authToken, userData: { user, pass, group, dairy, shop, canEdit, canTools } });
+            if (res.status === "ok") {
+                resetUmForm();
+                await refreshUserList();
+                showSyncStatus("✅ Käyttäjä tallennettu");
+            } else {
+                alert(res.message);
+            }
+        }
+        async function removeUser(targetUser) {
+            if (!confirm(`Poistetaanko käyttäjä "${targetUser}"?`)) return;
+            await apiCall({ action: "deleteUser", token: authToken, targetUser });
+            await refreshUserList();
+        }
+
+        // --- RYHMIEN HALLINTA ---
+        function openGroupMgmt() { renderGroupMgmtUI(); document.getElementById('group-mgmt-modal').style.display = 'flex'; }
+        function closeGroupMgmt() { document.getElementById('group-mgmt-modal').style.display = 'none'; }
+        async function saveGroupsToCloud() {
+            localStorage.setItem(STORAGE_KEY_GROUPS, JSON.stringify(groupsConfig));
+            rebuildAllGroupSelects();
+            handleGroupFilterChange();
+            renderGroupMgmtUI();
+            await apiCall({ action: "saveGroups", token: authToken, groups: groupsConfig });
+            showSyncStatus("✅ Ryhmät tallennettu");
+        }
+        function renderGroupMgmtUI() {
+            document.getElementById('gm-list').innerHTML = groupsConfig.map((g, gIdx) => `
+                <div class="gm-group-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>${escapeHTML(g.icon)} ${escapeHTML(g.label)}</strong>
+                        <div>
+                            <button style="background:#17a2b8; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;" onclick="editSubTitle(${gIdx})">🏷️ Tarkenne: ${escapeHTML(g.subLabel || 'Ei')}</button>
+                            <button style="background:#28a745; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;" onclick="addSubOpt(${gIdx})">➕ Vaihtoehto</button>
+                            ${g.id !== "muut" ? `<button style="background:#dc3545; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;" onclick="delGroup(${gIdx})">🗑️</button>` : ''}
+                        </div>
+                    </div>
+                    <div style="margin-top:6px;">
+                        ${(g.options || []).map((o, oIdx) => `<span class="gm-tag">${escapeHTML(o)} <button style="border:none;background:none;color:red;cursor:pointer;" onclick="delSubOpt(${gIdx},${oIdx})">&times;</button></span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        function addNewGroupConfig() {
+            const name = document.getElementById('gm-new-group-name').value.trim();
+            const icon = document.getElementById('gm-new-group-icon').value.trim() || "📁";
+            if (!name) return;
+            groupsConfig.push({ id: name, label: name, icon: icon, subLabel: "", legacyField: "", options: [] });
+            document.getElementById('gm-new-group-name').value = "";
+            saveGroupsToCloud();
+        }
+        function editSubTitle(gIdx) {
+            const t = prompt("Tarkenteen otsikko (esim. Meijeri, Ketju):", groupsConfig[gIdx].subLabel || "");
+            if (t !== null) { groupsConfig[gIdx].subLabel = t.trim(); saveGroupsToCloud(); }
+        }
+        function addSubOpt(gIdx) {
+            const o = prompt("Lisää uusi vaihtoehto:");
+            if (o && o.trim()) { groupsConfig[gIdx].options.push(o.trim()); saveGroupsToCloud(); }
+        }
+        function delSubOpt(gIdx, oIdx) { groupsConfig[gIdx].options.splice(oIdx, 1); saveGroupsToCloud(); }
+        function delGroup(gIdx) { if (confirm("Poistetaanko ryhmä?")) { groupsConfig.splice(gIdx, 1); saveGroupsToCloud(); } }
+
+        function toggleSettings() {
+            const m = document.getElementById('settings-menu');
+            m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // --- KARTAN KLIKKAUS ---
+        map.on('click', async (e) => {
+            const lat = e.latlng.lat, lon = e.latlng.lng;
+            if (!namesVisible) markers.forEach(m => m.closeTooltip());
             if (document.getElementById('settings-menu').style.display === 'block') {
                 document.getElementById('settings-menu').style.display = 'none';
                 return;
             }
-
-            if ((document.getElementById('info-panel').classList.contains('active') || 
-                 document.getElementById('machine-card-panel').classList.contains('active')) && !isRelocating) {
-                closePanel();
-                closeMachineCard();
-                return;
+            if ((document.getElementById('info-panel').classList.contains('active') || document.getElementById('machine-card-panel').classList.contains('active')) && !isRelocating) {
+                closePanel(); closeMachineCard(); return;
             }
-
             if (isRelocating && currentIndex !== null) {
-                try {
-                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
-                    const data = await res.json();
-                    asiakkaat[currentIndex].lat = lat;
-                    asiakkaat[currentIndex].lon = lon;
-                    asiakkaat[currentIndex].address = data.display_name || "Tuntematon";
-                    isRelocating = false;
-                    document.getElementById('map').classList.remove('map-select-active');
-                    updateStorage();
-                    openPanel(currentIndex);
-                    syncToCloud(); 
-                } catch (err) { alert("Osoitteen haku epäonnistui."); }
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                const data = await res.json();
+                asiakkaat[currentIndex].lat = lat;
+                asiakkaat[currentIndex].lon = lon;
+                asiakkaat[currentIndex].address = data.display_name || "Tuntematon";
+                isRelocating = false;
+                document.getElementById('map').classList.remove('map-select-active');
+                renderMarkers();
+                openPanel(currentIndex);
+                await saveSingleClientToCloud(asiakkaat[currentIndex]);
                 return;
             }
-
-            // --- ZOOM-LOGIIKKA ---
-            if (currentZoom < CUSTOMER_ZOOM) {
+            if (Math.round(map.getZoom()) < CUSTOMER_ZOOM) {
                 map.flyTo([lat, lon], CUSTOMER_ZOOM);
-                // Jos nimet on aktivoitu napista, ne pysyvät auki. Jos ei, ne pysyvät kiinni.
-            } else {
-                try {
-                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
-                    const data = await res.json();
-                    const nimi = prompt(`Olet zoomannut lähelle.\nOsoite: ${data.display_name}\n\nKirjoita uuden asiakkaan nimi lisätäksesi hänet:`);
-                    if (nimi && nimi.trim() !== "") {
-                        openGroupModal({ 
-                            name: nimi, address: data.display_name, lastService: "-", monitoringDate: "-", 
-                            notes: "", interval: "12", group: "muut", dairy: "-", shopKetju: "-", 
-                            monitoring: false, lat: lat, lon: lon, isServiced: false 
-                        });
-                    }
-                } catch (err) {}
+            } else if (userPerms && userPerms.canEdit) {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                const data = await res.json();
+                const nimi = prompt(`Osoite: ${data.display_name}\n\nKirjoita uuden asiakkaan nimi:`);
+                if (nimi && nimi.trim()) {
+                    openGroupModal({
+                        id: "id_" + Date.now(), name: nimi.trim(), address: data.display_name,
+                        lastService: "-", monitoringDate: "-", notes: "", interval: "12",
+                        group: "muut", dairy: "-", shopKetju: "-", monitoring: false,
+                        lat: lat, lon: lon, isServiced: false
+                    });
+                }
             }
         });
+
+        // Käynnistys jos istunto on jo voimassa
+        if (authToken && userPerms) {
+            document.getElementById('login-overlay').style.display = 'none';
+            initAppAfterLogin();
+        }
     </script>
-    <style>
-        #corner-logo-container {
-            position: absolute;
-            top: 20px;          /* Etäisyys yläreunasta */
-            right: 20px;        /* Etäisyys oikeasta reunasta */
-            display: none;      /* Piilossa ennen kirjautumista */
-            z-index: 900;       /* Pienempi kuin info-panel (1001), joten jää alle */
-            pointer-events: none;
-        }
-
-        #corner-logo {
-            height: 55px;       /* Sopiva koko kulmaan */
-            width: auto;
-            
-            /* Tausta ja muotoilu */
-            background-color: #ffffff; /* Puhdas valkoinen, joka sulautuu logon taustaan */
-            padding: 8px 12px;
-            border-radius: 8px; /* Hieman pyöristetyt kulmat tekevät siitä viimeistellyn */
-            
-            /* Varjo, joka tuo logon irti kartasta */
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-            
-            /* Varmistetaan että kuva täyttää alan siististi */
-            display: block;
-        }
-
-        /* Mobiilimuokkaus */
-        @media screen and (max-width: 600px) {
-            #corner-logo { height: 40px; }
-            #corner-logo-container { top: 15px; right: 15px; }
-        }
-    </style>
-
-    <div id="corner-logo-container">
-        <img id="corner-logo" src="https://sft.fi/wp-content/uploads/2025/04/SFT-Fintekniikka-logo-Habeo-retina.png" alt="SFT Logo">
-    </div>
-
-    <script>
-        (function() {
-            const originalCheckLogin = window.checkLogin;
-
-            window.checkLogin = async function() {
-                await originalCheckLogin();
-
-                if (sessionStorage.getItem('loggedIn') === 'true') {
-                    const user = sessionStorage.getItem('currentUser');
-                    
-                    // Näytetään logo SFT-käyttäjälle
-                    if (user === "sft") {
-                        document.getElementById('corner-logo-container').style.display = 'block';
-                    }
-                }
-            };
-
-            // Tarkistus sivun latautuessa (jos jo kirjautuneena)
-            if (sessionStorage.getItem('loggedIn') === 'true' && sessionStorage.getItem('currentUser') === 'sft') {
-                document.getElementById('corner-logo-container').style.display = 'block';
-            }
-        })();
-    </script>
-    <style>
-        #service-history-container {
-            margin-top: 15px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            border: 1px solid #dee2e6;
-        }
-        .history-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #495057;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-        }
-        .history-list {
-            max-height: 150px;
-            overflow-y: auto;
-            font-size: 13px;
-        }
-        .history-item {
-            padding: 8px;
-            border-bottom: 1px solid #eee;
-            background: white;
-            margin-bottom: 5px;
-            border-radius: 5px;
-        }
-        .history-item:last-child { border-bottom: none; }
-        .history-date { font-weight: bold; color: #007bff; }
-        .history-note { color: #666; font-style: italic; display: block; margin-top: 2px; white-space: pre-wrap; }
-        .no-history { color: #999; font-size: 12px; text-align: center; padding: 10px; }
-    </style>
-
-    <script>
-        (function() {
-            // 1. Luodaan paikka lokille Info-paneeliin
-            const infoPanel = document.getElementById('info-panel');
-            const historyHTML = `
-                <div id="service-history-container">
-                    <div class="history-title">📜 Huoltohistoria <span id="history-count" style="font-weight: normal; font-size: 11px;"></span></div>
-                    <div id="history-list" class="history-list"></div>
-                </div>
-            `;
-            const deleteBtn = infoPanel.querySelector('.delete-btn');
-            deleteBtn.insertAdjacentHTML('beforebegin', historyHTML);
-
-            // 2. Apufunktio historian näyttämiseen
-            function renderHistory(index) {
-                const a = asiakkaat[index];
-                const listDiv = document.getElementById('history-list');
-                const countSpan = document.getElementById('history-count');
-                listDiv.innerHTML = "";
-
-                if (a.huoltoLoki && a.huoltoLoki.length > 0) {
-                    countSpan.innerText = `(${a.huoltoLoki.length} kpl)`;
-                    const sortedLoki = [...a.huoltoLoki].sort((a, b) => new Date(b.pvm) - new Date(a.pvm));
-                    sortedLoki.forEach(entry => {
-                        listDiv.innerHTML += `
-                            <div class="history-item">
-                                <span class="history-date">${formatFinnishDate(entry.pvm)}</span>
-                                <span class="history-note">${entry.muistiinpano || 'Ei merkintöjä'}</span>
-                            </div>
-                        `;
-                    });
-                } else {
-                    countSpan.innerText = "";
-                    listDiv.innerHTML = '<div class="no-history">Ei aikaisempia huoltoja.</div>';
-                }
-            }
-
-            function formatFinnishDate(isoDate) {
-                if (!isoDate || isoDate === "-" || isoDate === "") return "-";
-                const d = new Date(isoDate);
-                return isNaN(d) ? isoDate : d.toLocaleDateString('fi-FI');
-            }
-
-            // 3. Laajennetaan openPanel näyttämään loki
-            const originalOpenPanel = window.openPanel;
-            window.openPanel = function(index) {
-                originalOpenPanel(index);
-                renderHistory(index);
-            };
-
-            // 4. ÄLYKÄS TALLENNUS: Päivittää olemassa olevan tai luo uuden
-            function paivitaLoki(index, uusiPvm, uusiMuistiinpano) {
-                if (!uusiPvm || uusiPvm === "-" || uusiPvm === "") return;
-                
-                if (!asiakkaat[index].huoltoLoki) {
-                    asiakkaat[index].huoltoLoki = [];
-                }
-
-                const puhdasMuistiinpano = (uusiMuistiinpano || "").trim();
-                
-                // Etsitään, onko tälle päivälle jo merkintä
-                const olemassaOlevaEntry = asiakkaat[index].huoltoLoki.find(l => l.pvm === uusiPvm);
-
-                if (olemassaOlevaEntry) {
-                    // Jos muistiinpano on muuttunut tai uusi, lisätään se perään jos se ei jo ole siellä
-                    if (puhdasMuistiinpano && !olemassaOlevaEntry.muistiinpano.includes(puhdasMuistiinpano)) {
-                        olemassaOlevaEntry.muistiinpano += "\n--- Päivitys ---\n" + puhdasMuistiinpano;
-                        console.log("Päivitetty olemassa olevaa lokimerkintää.");
-                    }
-                } else {
-                    // Luodaan kokonaan uusi rivi
-                    asiakkaat[index].huoltoLoki.push({
-                        pvm: uusiPvm,
-                        muistiinpano: puhdasMuistiinpano || "Huolto kirjattu"
-                    });
-                    console.log("Uusi huolto lisätty lokiin: " + uusiPvm);
-                }
-            }
-
-            // A) Kaapataan "Tallenna tiedot" -nappi (tämä vastaa saveChanges funktiota koodissasi)
-            const originalSaveChanges = window.saveChanges;
-            window.saveChanges = function() {
-                if (currentIndex !== null) {
-                    const uusiPvm = document.getElementById('edit-service-date').value;
-                    const uusiMuistiinpano = document.getElementById('edit-notes').value;
-                    paivitaLoki(currentIndex, uusiPvm, uusiMuistiinpano);
-                }
-                originalSaveChanges();
-                if (currentIndex !== null) renderHistory(currentIndex);
-            };
-
-            // B) Kaapataan "Merkitse huolletuksi tänään" -nappi
-            const originalMarkAsServiced = window.markAsServiced;
-            window.markAsServiced = function() {
-                if (currentIndex !== null) {
-                    const tänään = new Date().toISOString().split('T')[0];
-                    const muistiinpano = document.getElementById('edit-notes').value;
-                    paivitaLoki(currentIndex, tänään, muistiinpano);
-                }
-                originalMarkAsServiced();
-                if (currentIndex !== null) renderHistory(currentIndex);
-            };
-
-            // 5. Excel-vienti
-            const originalExportToExcel = window.exportToExcel;
-            window.exportToExcel = function() {
-                const originalAsiakkaat = JSON.parse(JSON.stringify(asiakkaat));
-                asiakkaat.forEach(a => {
-                    if (a.huoltoLoki && a.huoltoLoki.length > 0) {
-                        a.Huoltohistoria_Loki = a.huoltoLoki.map(l => `${l.pvm}: ${l.muistiinpano}`).join(" | ");
-                    }
-                });
-                originalExportToExcel();
-                asiakkaat = originalAsiakkaat;
-            };
-        })();
-    </script>
-        <script>
+    <!-- ================================================== -->
+<!-- LISÄOSA: SALASANAN VAHVISTUS JA NÄYTTÖ (👁️)        -->
+<!-- ================================================== -->
+<script>
 (function() {
-    // --- MUUTOS 1 & 4: Käyttöliittymän hallinta ja painikkeet ---
-    const infoPanel = document.getElementById('info-panel');
-    
-    // Luodaan KV-nappi, jos sitä ei ole
-    if (!document.getElementById('btn-mark-kv')) {
-        const kvBtnHTML = `
-            <button id="btn-mark-kv" class="service-btn" style="background: #6f42c1; display: none; margin-top: 10px;">
-                🛡️ MERKITSE KÄYTÖNVALVONTA SUORITETUKSI
-            </button>
-        `;
-        document.querySelector('.service-btn').insertAdjacentHTML('afterend', kvBtnHTML);
+    const passInput = document.getElementById('um-password');
+    if (!passInput) return;
+
+    // 1. Kääritään alkuperäinen salasanakenttä ja lisätään silmäikoni
+    const wrapper1 = document.createElement('div');
+    wrapper1.style.cssText = "position:relative; display:flex; align-items:center;";
+    passInput.parentNode.insertBefore(wrapper1, passInput);
+    wrapper1.appendChild(passInput);
+    passInput.style.paddingRight = "36px";
+
+    const eye1 = document.createElement('button');
+    eye1.type = "button";
+    eye1.innerText = "👁️";
+    eye1.title = "Näytä/piilota salasana";
+    eye1.style.cssText = "position:absolute; right:6px; background:none; border:none; cursor:pointer; font-size:16px;";
+    wrapper1.appendChild(eye1);
+
+    // 2. Luodaan vahvistuskenttä ja sen silmäikoni heti perään
+    const confirmHTML = `
+        <label class="filter-label" style="margin-top:8px;">Vahvista salasana:</label>
+        <div style="position:relative; display:flex; align-items:center;">
+            <input type="password" id="um-password-confirm" placeholder="Kirjoita salasana uudelleen" style="width:100%; padding:8px 36px 8px 8px; border-radius:6px; border:1px solid #ccc; box-sizing:border-box;">
+            <button type="button" id="um-eye-confirm" title="Näytä/piilota salasana" style="position:absolute; right:6px; background:none; border:none; cursor:pointer; font-size:16px;">👁️</button>
+        </div>
+    `;
+    wrapper1.insertAdjacentHTML('afterend', confirmHTML);
+
+    const confirmInput = document.getElementById('um-password-confirm');
+    const eye2 = document.getElementById('um-eye-confirm');
+
+    function toggleVisibility(inp, btn) {
+        if (inp.type === "password") {
+            inp.type = "text";
+            btn.innerText = "🙈";
+        } else {
+            inp.type = "password";
+            btn.innerText = "👁️";
+        }
     }
 
-    const kvBtn = document.getElementById('btn-mark-kv');
-    const huoltoBtn = document.querySelector('.service-btn');
-    const serviceDateInput = document.getElementById('edit-service-date');
-    const kvDateInput = document.getElementById('edit-monitoring-date');
+    eye1.onclick = () => toggleVisibility(passInput, eye1);
+    eye2.onclick = () => toggleVisibility(confirmInput, eye2);
 
-    // Funktio KV-merkinnän tekemiseen
-    kvBtn.onclick = function() {
-        if (currentIndex !== null) {
-            const tänään = new Date().toISOString().split('T')[0];
-            const a = asiakkaat[currentIndex];
-            
-            a.monitoringDate = tänään;
-            a.monitoring = true;
-            
-            // MUUTOS 3: Lisätään KV-merkintä lokiin
-            lisaaLokiin(currentIndex, tänään, "Käytönvalvonta suoritettu");
-            
-            // MUUTOS 4: Automaattinen tallennus
-            tallennaJaPaivita("Käytönvalvonta tallennettu!");
+    // 3. Päivitetään lomakkeen täyttö- ja tyhjennysfunktiot
+    const origFill = window.fillUserForm;
+    window.fillUserForm = function(u) {
+        if (typeof origFill === 'function') origFill(u);
+        passInput.type = "password";
+        eye1.innerText = "👁️";
+        confirmInput.value = "";
+        confirmInput.type = "password";
+        eye2.innerText = "👁️";
+    };
+
+    const origReset = window.resetUmForm;
+    window.resetUmForm = function() {
+        if (typeof origReset === 'function') origReset();
+        passInput.type = "password";
+        eye1.innerText = "👁️";
+        confirmInput.value = "";
+        confirmInput.type = "password";
+        eye2.innerText = "👁️";
+    };
+
+    // 4. Tarkistetaan salasanat ennen tallennusta
+    const origSave = window.saveUserAccount;
+    window.saveUserAccount = async function() {
+        const pass = passInput.value;
+        const passConfirm = confirmInput.value;
+
+        if (pass || passConfirm) {
+            if (pass !== passConfirm) {
+                alert("❌ Salasanat eivät täsmää! Tarkista molemmat kentät.");
+                return;
+            }
+            if (pass.length < 4) {
+                alert("Salasanan on oltava vähintään 4 merkkiä pitkä.");
+                return;
+            }
+        }
+
+        if (typeof origSave === 'function') {
+            await origSave();
+        }
+    };
+})();
+</script>
+<!-- ===================================================================== -->
+<!-- LISÄOSA: KÄYTTÄJIEN, RYHMIEN JA TARKENTEIDEN MUOKKAUS (✏️)            -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    // --- 1. RYHMIEN JA TARKENTEIDEN MUOKKAUS ---
+    window.renderGroupMgmtUI = function() {
+        const listDiv = document.getElementById('gm-list');
+        if (!listDiv) return;
+
+        listDiv.innerHTML = groupsConfig.map((g, gIdx) => `
+            <div class="gm-group-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                    <strong>${escapeHTML(g.icon)} ${escapeHTML(g.label)}</strong>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                        <button style="background:#ffc107; color:#333; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="editGroupInfo(${gIdx})" title="Muokkaa ryhmän nimeä tai ikonia">✏️ Nimi/Ikoni</button>
+                        <button style="background:#17a2b8; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="editSubTitle(${gIdx})">🏷️ Tarkenne: ${escapeHTML(g.subLabel || 'Ei')}</button>
+                        <button style="background:#28a745; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="addSubOpt(${gIdx})">➕ Vaihtoehto</button>
+                        ${g.id !== "muut" ? `<button style="background:#dc3545; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;" onclick="delGroup(${gIdx})" title="Poista ryhmä">🗑️</button>` : ''}
+                    </div>
+                </div>
+                <div style="margin-top:8px;">
+                    ${(g.options || []).map((o, oIdx) => `
+                        <span class="gm-tag">
+                            ${escapeHTML(o)}
+                            <button style="border:none;background:none;color:#007bff;cursor:pointer;font-size:12px;padding:0 2px;" onclick="editSubOpt(${gIdx},${oIdx})" title="Muokkaa nimeä">✏️</button>
+                            <button style="border:none;background:none;color:#dc3545;cursor:pointer;font-size:14px;padding:0 2px;font-weight:bold;" onclick="delSubOpt(${gIdx},${oIdx})" title="Poista">&times;</button>
+                        </span>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    };
+
+    window.editGroupInfo = function(gIdx) {
+        const g = groupsConfig[gIdx];
+        const newLabel = prompt("Muokkaa ryhmän näkyvää nimeä:", g.label);
+        if (newLabel === null || !newLabel.trim()) return;
+        const newIcon = prompt("Muokkaa ryhmän ikonia (emoji):", g.icon || "📁");
+        
+        g.label = newLabel.trim();
+        if (newIcon !== null) g.icon = newIcon.trim();
+        saveGroupsToCloud();
+    };
+
+    window.editSubOpt = async function(gIdx, oIdx) {
+        const g = groupsConfig[gIdx];
+        const oldVal = g.options[oIdx];
+        const newVal = prompt("Muokkaa vaihtoehdon nimeä:", oldVal);
+        if (!newVal || !newVal.trim() || newVal.trim() === oldVal) return;
+
+        const trimmed = newVal.trim();
+        g.options[oIdx] = trimmed;
+
+        // Päivitetään nimi myös olemassa oleville asiakkaille
+        const updatedClients = [];
+        asiakkaat.forEach(a => {
+            let changed = false;
+            if (g.legacyField === "dairy" && a.dairy === oldVal) { a.dairy = trimmed; changed = true; }
+            else if (g.legacyField === "shopKetju" && a.shopKetju === oldVal) { a.shopKetju = trimmed; changed = true; }
+            else if (a.customSubValues && a.customSubValues[g.id] === oldVal) { a.customSubValues[g.id] = trimmed; changed = true; }
+            if (changed) updatedClients.push(a);
+        });
+
+        await saveGroupsToCloud();
+
+        // Tallennetaan muuttuneet asiakkaat pilveen
+        for (const client of updatedClients) {
+            await saveSingleClientToCloud(client);
+        }
+        renderMarkers();
+    };
+
+    // --- 2. KÄYTTÄJIEN MUOKKAUS ---
+    let cachedUsersList = [];
+
+    window.refreshUserList = async function() {
+        const listDiv = document.getElementById('um-user-list');
+        if (!listDiv) return;
+        listDiv.innerHTML = "Ladataan käyttäjiä...";
+        
+        const res = await apiCall({ action: "getUsers", token: authToken });
+        if (res.status === "ok") {
+            cachedUsersList = res.users || [];
+            listDiv.innerHTML = cachedUsersList.map((u, idx) => {
+                let scopeText = u.group;
+                if (u.group === "Tilasäiliö" && u.dairy !== "Kaikki") scopeText += ` (${u.dairy})`;
+                if (u.group === "Kauppa" && u.shop !== "Kaikki") scopeText += ` (${u.shop})`;
+
+                return `
+                    <div class="um-user-card">
+                        <div>
+                            <strong>👤 ${escapeHTML(u.user)}</strong>
+                            <span style="font-size:12px; color:#666; display:block;">
+                                Näkyvyys: ${escapeHTML(scopeText)} • ${u.canEdit ? 'Muokkaus' : 'Vain luku'} ${u.canTools ? '• Työkalut' : ''}
+                            </span>
+                        </div>
+                        <div style="display:flex; gap:5px;">
+                            <button style="background:#ffc107; color:#333; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:bold;" onclick="editUserByIndex(${idx})" title="Muokkaa käyttäjää">✏️ Muokkaa</button>
+                            ${!u.isAdmin ? `<button style="background:#dc3545; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer;" onclick="removeUser('${escapeHTML(u.user)}')" title="Poista käyttäjä">🗑️</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
     };
 
-    // Korvataan alkuperäinen huoltonappi automaattitallentavalla versiolla (Muutos 4)
-    huoltoBtn.onclick = function() {
-        if (currentIndex !== null) {
-            const tänään = new Date().toISOString().split('T')[0];
-            const a = asiakkaat[currentIndex];
-            
-            a.lastService = tänään;
-            a.isServiced = true;
-            
-            lisaaLokiin(currentIndex, tänään, "Määräaikaishuolto suoritettu");
-            tallennaJaPaivita("Huolto tallennettu!");
+    window.editUserByIndex = function(idx) {
+        const u = cachedUsersList[idx];
+        if (!u) return;
+
+        const titleEl = document.getElementById('um-form-title');
+        if (titleEl) titleEl.innerText = "✏️ Muokataan käyttäjää: " + u.user;
+
+        const userInp = document.getElementById('um-username');
+        userInp.value = u.user;
+        userInp.disabled = true; // Tunnus lukitaan muokkauksen ajaksi, jotta päivitetään samaa käyttäjää
+
+        document.getElementById('um-password').value = "";
+        const confirmInp = document.getElementById('um-password-confirm');
+        if (confirmInp) confirmInp.value = "";
+
+        document.getElementById('um-group').value = u.group;
+        toggleUmSubFilters();
+        document.getElementById('um-dairy').value = u.dairy || "Kaikki";
+        document.getElementById('um-shop').value = u.shop || "Kaikki";
+        document.getElementById('um-can-edit').checked = Boolean(u.canEdit);
+        document.getElementById('um-can-tools').checked = Boolean(u.canTools);
+    };
+
+    const prevResetUmForm = window.resetUmForm;
+    window.resetUmForm = function() {
+        if (typeof prevResetUmForm === 'function') prevResetUmForm();
+        const titleEl = document.getElementById('um-form-title');
+        if (titleEl) titleEl.innerText = "➕ Lisää uusi käyttäjä";
+        const userInp = document.getElementById('um-username');
+        if (userInp) userInp.disabled = false;
+    };
+})();
+</script>
+<!-- ===================================================================== -->
+<!-- LISÄOSA: MOBIILISKAALAUTUVUUS JA KÄYTETTÄVYYS KÄNNYKÄLLE              -->
+<!-- ===================================================================== -->
+<style>
+    /* Mobiilipainike ohjauspaneelin avaamiseen/sulkemiseen (piilossa tietokoneella) */
+    #mobile-controls-toggle {
+        display: none;
+        width: 100%;
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-weight: bold;
+        font-size: 15px;
+        cursor: pointer;
+        justify-content: space-between;
+        align-items: center;
+        box-sizing: border-box;
+    }
+
+    @media screen and (max-width: 768px) {
+        /* 1. Estetään mobiiliselainten automaattinen zoomaus tekstikenttiin */
+        input[type="text"],
+        input[type="password"],
+        input[type="date"],
+        select,
+        textarea,
+        .machine-input,
+        #search-input {
+            font-size: 16px !important;
+            min-height: 44px;
+        }
+
+        /* 2. Ohjauspaneeli siistiksi yläpalkiksi */
+        .controls {
+            top: 24px !important; /* Tilaa yläreunan testibannerille */
+            left: 10px !important;
+            right: 10px !important;
+            width: auto !important;
+            padding: 10px !important;
+            border-radius: 12px !important;
+            max-height: 82vh;
+            overflow-y: auto;
+        }
+
+        #mobile-controls-toggle {
+            display: flex !important;
+        }
+
+        /* Piilotetaan suodattimet kun mobiilivalikko on supistettuna */
+        .controls.mobile-collapsed > *:not(#mobile-controls-toggle):not(#sync-indicator) {
+            display: none !important;
+        }
+
+        /* 3. Sormiystävällisemmät painikkeet */
+        .btn, .save-btn, .service-btn, .machine-btn, .delete-btn {
+            padding: 14px 12px !important;
+            font-size: 15px !important;
+            min-height: 46px;
+        }
+
+        /* 4. Asiakas- ja konekorttipaneelit täydelle ruudulle */
+        #info-panel, #machine-card-panel {
+            width: 100vw !important;
+            right: -100vw !important;
+            padding: 18px 16px 40px 16px !important;
+        }
+        #info-panel.active, #machine-card-panel.active {
+            right: 0 !important;
+        }
+        .close-btn {
+            font-size: 38px !important;
+            padding: 4px 10px;
+            background: #f1f3f5;
+            border-radius: 8px;
+            color: #333 !important;
+        }
+
+        /* 5. Kirjautumisikkuna ja modaalit koko ruudun levyisiksi */
+        .login-box {
+            width: 90vw !important;
+            max-width: 360px;
+            padding: 24px 20px !important;
+        }
+        .modal-box {
+            width: 96vw !important;
+            max-width: none !important;
+            padding: 16px !important;
+            max-height: 92vh !important;
+        }
+
+        /* 6. Tilastolaatikko tiiviimmäksi alavasemmalle */
+        #stat-counter {
+            bottom: 12px !important;
+            left: 10px !important;
+            padding: 8px 10px !important;
+            min-width: 135px !important;
+            font-size: 11px !important;
+            gap: 2px !important;
+        }
+        .stat-row {
+            padding: 4px 2px !important;
+        }
+
+        /* 7. Oikean alakulman karttapainikkeet sopivalle korkeudelle */
+        .leaflet-bottom.leaflet-right {
+            bottom: 12px !important;
+            right: 6px !important;
+        }
+        .name-toggle-btn {
+            padding: 10px 12px !important;
+            font-size: 13px !important;
+        }
+
+        /* 8. Piilotetaan yläkulman logo mobiilissa ettei se peitä ylävalikkoa */
+        #corner-logo-container {
+            display: none !important;
+        }
+    }
+</style>
+
+<script>
+(function() {
+    const controls = document.querySelector('.controls');
+    if (!controls) return;
+
+    // 1. Luodaan mobiilin avaus-/sulkupainike ohjauspaneelin yläreunaan
+    const toggleBtn = document.createElement('button');
+    toggleBtn.id = 'mobile-controls-toggle';
+    toggleBtn.type = 'button';
+    toggleBtn.innerHTML = '<span>🔍 Suodattimet &amp; Haku</span><span id="mobile-toggle-arrow">▼</span>';
+    controls.insertBefore(toggleBtn, controls.firstChild);
+
+    // Päivitetään napin teksti näyttämään aktiivinen ryhmä, kun paneeli on kiinni
+    function updateMobileToggleLabel() {
+        const filter = document.getElementById('group-filter');
+        const labelSpan = toggleBtn.querySelector('span:first-child');
+        if (filter && labelSpan && filter.selectedIndex >= 0) {
+            const activeText = filter.options[filter.selectedIndex].text;
+            labelSpan.innerText = `🔍 ${activeText}`;
+        }
+    }
+
+    toggleBtn.onclick = function() {
+        const isCollapsed = controls.classList.toggle('mobile-collapsed');
+        document.getElementById('mobile-toggle-arrow').innerText = isCollapsed ? '▼' : '▲';
+        updateMobileToggleLabel();
+    };
+
+    // 2. Mobiilissa paneeli alkaa tiiviinä, jotta kartta näkyy heti kirjautumisen jälkeen
+    if (window.innerWidth <= 768) {
+        controls.classList.add('mobile-collapsed');
+    }
+
+    // Päivitetään otsikko aina kun ryhmä vaihtuu
+    const origGroupChange = window.handleGroupFilterChange;
+    window.handleGroupFilterChange = function() {
+        if (typeof origGroupChange === 'function') origGroupChange();
+        updateMobileToggleLabel();
+    };
+
+    // 3. Kun hakutulos valitaan mobiilissa, suljetaan valikko automaattisesti jotta asiakaskortti näkyy puhtaasti
+    const origSelectResult = window.selectResult;
+    window.selectResult = function(index) {
+        if (typeof origSelectResult === 'function') origSelectResult(index);
+        if (window.innerWidth <= 768) {
+            controls.classList.add('mobile-collapsed');
+            document.getElementById('mobile-toggle-arrow').innerText = '▼';
+            updateMobileToggleLabel();
         }
     };
 
-    function tallennaJaPaivita(viesti) {
-        updateStorage(); // Tallentaa localStorageen ja renderöi nastat (päivittää värit)
-        renderHistory(currentIndex); // Päivittää historiapaneelin
-        syncToCloud(); // Synkronoi pilveen
-        console.log(viesti);
-    }
+    // Päivitetään teksti alussa pienen viiveen jälkeen kun valikot on rakennettu
+    setTimeout(updateMobileToggleLabel, 400);
+})();
+</script>
+<!-- ===================================================================== -->
+<!-- LISÄOSA: KAIKKIEN ALKUPERÄISTEN TOIMINTOJEN JA VARMUUSKOPIOINNIN PALAUTUS -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    // --- 1. TÄYDELLINEN EXCEL-VARMUUSKOPIOINTI (Konekortti + Huoltohistoria) ---
+    window.exportToExcel = function() {
+        if (!asiakkaat || asiakkaat.length === 0) return alert("Ei tietoja!");
+        
+        const exportData = asiakkaat.map(a => {
+            const mc = a.machineCard || {};
+            const lokiTeksti = (a.huoltoLoki && a.huoltoLoki.length > 0)
+                ? a.huoltoLoki.map(l => `${l.pvm}: ${l.muistiinpano}`).join(" | ")
+                : "";
 
-    function lisaaLokiin(index, pvm, teksti) {
-        if (!asiakkaat[index].huoltoLoki) asiakkaat[index].huoltoLoki = [];
-        asiakkaat[index].huoltoLoki.push({
-            pvm: pvm,
-            muistiinpano: teksti,
-            id: Date.now() // Uniikki ID poistamista varten
+            return {
+                "Nimi": a.name,
+                "Osoite": a.address,
+                "Ryhmä": a.group,
+                "Meijeri": a.dairy || "-",
+                "Ketju": a.shopKetju || "-",
+                "Viimeisin huolto": a.lastService,
+                "Käytönvalvonta tehty": a.monitoringDate || "-",
+                "Huoltoväli (kk)": a.interval,
+                "Huollettu": a.isServiced ? "Kyllä" : "Ei",
+                "Käytönvalvonta": a.monitoring ? "Kyllä" : "Ei",
+                "Merkki": mc.merkki || "",
+                "Malli": mc.malli || "",
+                "Asennusvuosi": mc.vuosi || "",
+                "Pesuri": mc.pesuri || "",
+                "Kompressori": mc.kompressori || "",
+                "Kylmäaine": mc.kylmaaine || "",
+                "Kylmäaine määrä": mc.maara || "",
+                "Sekoitinmoottori": mc.sekoitin || "",
+                "Pesurin pumppu": mc.pesupumppu || "",
+                "Tyhjennysventtiili": mc.tyhjennys || "",
+                "Pesuainepumppu": mc.aine || "",
+                "Vesiventtiili": mc.vesiv || "",
+                "Lämpötila-anturi": mc.anturi || "",
+                "Lauhdutinpuhallin": mc.lauhdpuhallin || "",
+                "Lauhdutin puhallin ohjaus": mc.lauhdohjaus || "",
+                "Magneettiventtiili": mc.magneettiv || "",
+                "Kuivain": mc.kuivain || "",
+                "Alijäähdytys venttiili": mc.alijaahdv || "",
+                "Paisuntaventtiili": mc.paisuntav || "",
+                "Öljy": mc.oljy || "",
+                "Esijäähdytys": mc.esijaahd || "",
+                "LTO": mc.lto || "",
+                "Koneikkosäädin": mc.saadin || "",
+                "Lisätieto": mc.lisatieto || "",
+                "Lat": a.lat,
+                "Lon": a.lon,
+                "Muistiinpanot": a.notes || "",
+                "Huoltohistoria_Loki": lokiTeksti
+            };
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(exportData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Asiakkaat");
+        XLSX.writeFile(workbook, "Asiakkaat_Varmuuskopio.xlsx");
+    };
+
+    // --- 2. TÄYDELLINEN EXCEL / JSON -TUONTI (Palauttaa myös konekortin ja lokin) ---
+    const oldUpload = document.getElementById('excel-upload');
+    if (oldUpload) {
+        // Korvataan vanha kuuntelija täydellisellä versiolla
+        const newUpload = oldUpload.cloneNode(true);
+        oldUpload.parentNode.replaceChild(newUpload, oldUpload);
+
+        newUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+
+            const parseExcelDate = (val) => {
+                if (!val || val === "-") return "-";
+                let d = typeof val === 'number' ? new Date((val - 25569) * 86400 * 1000) : new Date(val);
+                return (!isNaN(d.getTime()) && d.getFullYear() > 1970) ? d.toISOString().split('T')[0] : "-";
+            };
+
+            reader.onload = async function(evt) {
+                document.getElementById('loading-text').innerText = "Tuodaan kaikki asiakastiedot ja konekortit...";
+                document.getElementById('loading-spinner').style.display = 'flex';
+                try {
+                    let importedList = [];
+                    if (file.name.endsWith('.json')) {
+                        importedList = JSON.parse(evt.target.result);
+                    } else {
+                        const wb = XLSX.read(evt.target.result, { type: 'binary' });
+                        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                        for (let r of rows) {
+                            let lat = parseFloat(r.Lat || r.lat);
+                            let lon = parseFloat(r.Lon || r.lon);
+                            let osoite = r.Osoite || r.osoite || "";
+
+                            if ((!lat || !lon) && osoite) {
+                                try {
+                                    await new Promise(res => setTimeout(res, 800));
+                                    const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(osoite)}`);
+                                    const geoData = await geoRes.json();
+                                    if (geoData[0]) {
+                                        lat = parseFloat(geoData[0].lat);
+                                        lon = parseFloat(geoData[0].lon);
+                                    }
+                                } catch (err) {}
+                            }
+
+                            if (lat && lon) {
+                                // Puretaan huoltohistoria takaisin lokilistaksi
+                                let huoltoLoki = [];
+                                if (r.Huoltohistoria_Loki) {
+                                    String(r.Huoltohistoria_Loki).split(" | ").forEach(part => {
+                                        const colonIdx = part.indexOf(": ");
+                                        if (colonIdx !== -1) {
+                                            huoltoLoki.push({
+                                                pvm: part.substring(0, colonIdx).trim(),
+                                                muistiinpano: part.substring(colonIdx + 2).trim(),
+                                                id: Date.now() + Math.random()
+                                            });
+                                        }
+                                    });
+                                }
+
+                                importedList.push({
+                                    id: "id_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
+                                    name: r.Nimi || r.nimi || "Nimetön",
+                                    address: osoite || "-",
+                                    group: r.Ryhmä || r.ryhma || "muut",
+                                    dairy: r.Meijeri || "-",
+                                    shopKetju: r.Ketju || "-",
+                                    lastService: parseExcelDate(r["Viimeisin huolto"] || r.huolto),
+                                    monitoringDate: parseExcelDate(r["Käytönvalvonta tehty"]),
+                                    interval: String(r["Huoltoväli (kk)"] || r.interval || "12"),
+                                    isServiced: r["Huollettu"] === "Kyllä",
+                                    monitoring: r["Käytönvalvonta"] === "Kyllä",
+                                    notes: r.Muistiinpanot || r.muistiinpanot || "",
+                                    lat: lat,
+                                    lon: lon,
+                                    huoltoLoki: huoltoLoki,
+                                    machineCard: {
+                                        merkki: r["Merkki"] || "",
+                                        malli: r["Malli"] || "",
+                                        vuosi: r["Asennusvuosi"] || "",
+                                        pesuri: r["Pesuri"] || "",
+                                        kompressori: r["Kompressori"] || "",
+                                        kylmaaine: r["Kylmäaine"] || "",
+                                        maara: r["Kylmäaine määrä"] || "",
+                                        sekoitin: r["Sekoitinmoottori"] || "",
+                                        pesupumppu: r["Pesurin pumppu"] || "",
+                                        tyhjennys: r["Tyhjennysventtiili"] || "",
+                                        aine: r["Pesuainepumppu"] || "",
+                                        vesiv: r["Vesiventtiili"] || "",
+                                        anturi: r["Lämpötila-anturi"] || "",
+                                        lauhdpuhallin: r["Lauhdutinpuhallin"] || "",
+                                        lauhdohjaus: r["Lauhdutin puhallin ohjaus"] || "",
+                                        magneettiv: r["Magneettiventtiili"] || "",
+                                        kuivain: r["Kuivain"] || "",
+                                        alijaahdv: r["Alijäähdytys venttiili"] || "",
+                                        paisuntav: r["Paisuntaventtiili"] || "",
+                                        oljy: r["Öljy"] || "",
+                                        esijaahd: r["Esijäähdytys"] || "",
+                                        lto: r["LTO"] || "",
+                                        saadin: r["Koneikkosäädin"] || "",
+                                        lisatieto: r["Lisätieto"] || ""
+                                    }
+                                });
+                            }
+                        }
+                    }
+
+                    if (importedList.length > 0) {
+                        await apiCall({ action: "bulkImport", token: authToken, clients: importedList });
+                        await loadAllFromCloud();
+                        document.getElementById('status-text').innerText = "Tiedot ladattu!";
+                        alert(`Tuotiin ${importedList.length} asiakasta (sis. konekortit ja huoltohistorian)!`);
+                    }
+                } catch (err) {
+                    alert("Tuonti epäonnistui: " + err.message);
+                } finally {
+                    document.getElementById('loading-spinner').style.display = 'none';
+                    document.getElementById('loading-text').innerText = "Haetaan tietoja pilvestä...";
+                }
+            };
+
+            if (file.name.endsWith('.json')) reader.readAsText(file);
+            else reader.readAsBinaryString(file);
         });
     }
 
-    // --- MUUTOS 1: Näkymän rajoittaminen suodattimen mukaan ---
-    const originalOpenPanel = window.openPanel;
-    window.openPanel = function(index) {
-        originalOpenPanel(index);
-        const currentFilter = document.getElementById('group-filter').value;
-        
-        if (currentFilter === "Käytönvalvonta") {
-            kvBtn.style.display = 'block';
-            huoltoBtn.style.display = 'none';
-            kvDateInput.disabled = false;
-            serviceDateInput.disabled = true;
-            kvDateInput.style.border = "2px solid #6f42c1";
-            serviceDateInput.style.background = "#eee";
-        } else {
-            kvBtn.style.display = 'none';
-            huoltoBtn.style.display = 'block';
-            kvDateInput.disabled = true;
-            serviceDateInput.disabled = false;
-            kvDateInput.style.background = "#eee";
-            serviceDateInput.style.border = "2px solid #007bff";
-        }
-        renderHistory(index);
-    };
-
-    // --- MUUTOS 2: Historian poistaminen selityksellä ---
-    window.poistaLokiMerkinta = function(lokiIndex) {
+    // --- 3. HUOLTOHISTORIAN POISTONAPPI SELITYKSELLÄ JA LASKURI ---
+    window.poistaLokiMerkinta = async function(lokiIndex) {
+        if (currentIndex === null) return;
         const selitys = prompt("Miksi tämä merkintä poistetaan?");
-        if (selitys === null) return; // Peruutettu
-        
+        if (selitys === null) return;
         if (selitys.trim() === "") {
             alert("Selitys on pakollinen!");
             return;
@@ -1466,8 +2024,6 @@
 
         const a = asiakkaat[currentIndex];
         const poistettu = a.huoltoLoki.splice(lokiIndex, 1)[0];
-        
-        // Lisätään poistosta merkintä lokiin (lokitetaan lokin poisto)
         if (!a.poistoLoki) a.poistoLoki = [];
         a.poistoLoki.push({
             pvm: new Date().toISOString().split('T')[0],
@@ -1475,504 +2031,196 @@
             syy: selitys
         });
 
-        tallennaJaPaivita("Merkintä poistettu.");
+        localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+        renderMarkers();
+        renderHistory(currentIndex);
+        await saveSingleClientToCloud(a);
     };
-
-    // --- MUUTOS 3: Päivitetty renderHistory ---
-    function renderHistory(index) {
-        const a = asiakkaat[index];
-        const listDiv = document.getElementById('history-list');
-        if (!listDiv) return;
-        listDiv.innerHTML = "";
-
-        if (a.huoltoLoki && a.huoltoLoki.length > 0) {
-            // Järjestetään uusin ensin
-            const sortedLoki = [...a.huoltoLoki].sort((x, y) => new Date(y.pvm) - new Date(x.pvm));
-            
-            sortedLoki.forEach((entry, i) => {
-                const isKV = entry.muistiinpano.includes("Käytönvalvonta");
-                const tyyli = isKV ? "border-left: 4px solid #6f42c1;" : "border-left: 4px solid #28a745;";
-                
-                listDiv.innerHTML += `
-                    <div class="history-item" style="${tyyli} display: flex; justify-content: space-between; align-items: flex-start;">
-                        <div>
-                            <span class="history-date">${new Date(entry.pvm).toLocaleDateString('fi-FI')}</span>
-                            <span class="history-note">${entry.muistiinpano}</span>
-                        </div>
-                        <button onclick="poistaLokiMerkinta(${a.huoltoLoki.indexOf(entry)})" 
-                                style="background:none; border:none; color:red; cursor:pointer; font-size:16px;" title="Poista merkintä">×</button>
-                    </div>
-                `;
-            });
-        } else {
-            listDiv.innerHTML = '<div class="no-history">Ei merkintöjä.</div>';
-        }
-    }
-})();
-</script>
-
-<style>
-    /* Tyylit poistonapille ja lokille */
-    .history-item {
-        position: relative;
-        padding-right: 25px !important;
-    }
-    .history-item button:hover {
-        transform: scale(1.2);
-        font-weight: bold;
-    }
-    input:disabled {
-        cursor: not-allowed;
-        opacity: 0.7;
-    }
-</style>
-<div id="pro-name-modal" style="display:none; position:fixed; z-index:99999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.7); align-items:center; justify-content:center; font-family:sans-serif;">
-    <div style="background:white; padding:25px; border-radius:15px; width:90%; max-width:400px; box-shadow:0 15px 35px rgba(0,0,0,0.4);">
-        <h3 id="pro-modal-title" style="margin:0 0 15px 0; color:#007bff; text-align:center;">Valitse suorittaja</h3>
-        <input type="text" id="pro-search-input" placeholder="Hae tai kirjoita uusi nimi..." 
-               style="width:100%; padding:14px; border:2px solid #007bff; border-radius:10px; box-sizing:border-box; margin-bottom:10px; font-size:16px; outline:none;">
-        <div id="pro-name-list" style="max-height:200px; overflow-y:auto; border:1px solid #ddd; border-radius:10px; margin-bottom:20px; background:#f9f9f9;"></div>
-        <div style="display:flex; gap:10px;">
-            <button id="pro-confirm-btn" style="flex:2; background:#28a745; color:white; border:none; padding:15px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">VAHVISTA</button>
-            <button id="pro-cancel-btn" style="flex:1; background:#6c757d; color:white; border:none; padding:15px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:14px;">PERUUTA</button>
-        </div>
-    </div>
-</div>
-
-<script>
-(function() {
-    let names = JSON.parse(localStorage.getItem('technicianNames')) || [];
-    let currentType = ""; 
-
-    const modal = document.getElementById('pro-name-modal');
-    const searchInput = document.getElementById('pro-search-input');
-    const listDiv = document.getElementById('pro-name-list');
-    const confirmBtn = document.getElementById('pro-confirm-btn');
-    const cancelBtn = document.getElementById('pro-cancel-btn');
-
-    // --- 1. LOKI- JA TALLENNUSFUNKTIOT ---
-    
-    function logAndSave(techName) {
-        if (currentIndex === null) return;
-        const a = asiakkaat[currentIndex];
-        
-        // LUETAAN PÄIVÄMÄÄRÄ KALENTERIKENTÄSTÄ (tämä korjaa ongelman)
-        const targetInputId = (currentType === "kv") ? 'edit-monitoring-date' : 'edit-service-date';
-        let chosenDate = document.getElementById(targetInputId).value;
-        
-        // Jos kenttä on tyhjä (esim. nappeja käytettäessä), käytetään tätä päivää
-        if (!chosenDate) {
-            chosenDate = new Date().toISOString().split('T')[0];
-            document.getElementById(targetInputId).value = chosenDate;
-        }
-
-        const logText = (currentType === "kv" ? "Käytönvalvonta" : "Määräaikaishuolto") + " - Suorittaja: " + techName;
-
-        if (currentType === "kv") {
-            a.monitoringDate = chosenDate;
-            a.monitoring = true;
-        } else {
-            a.lastService = chosenDate;
-            a.isServiced = true;
-        }
-
-        if (!a.huoltoLoki) a.huoltoLoki = [];
-        a.huoltoLoki.push({
-            pvm: chosenDate,
-            muistiinpano: logText,
-            id: Date.now()
-        });
-
-        // Järjestetään loki heti päivämäärän mukaan (uusin ensin)
-        a.huoltoLoki.sort((x, y) => new Date(y.pvm) - new Date(x.pvm));
-
-        updateStorage(); 
-        renderHistory(currentIndex); 
-        if (typeof syncToCloud === 'function') syncToCloud();
-        
-        modal.style.display = 'none';
-    }
-
-    // --- 2. NIMILISTAN HALLINTA ---
-
-    function updateModalList() {
-        const filter = searchInput.value.toLowerCase();
-        listDiv.innerHTML = "";
-        const filtered = names.filter(n => n.toLowerCase().includes(filter));
-        filtered.forEach(name => {
-            const row = document.createElement('div');
-            row.style.cssText = "padding:12px; border-bottom:1px solid #eee; cursor:pointer; display:flex; justify-content:space-between; align-items:center; background:white;";
-            row.innerHTML = `<span class="name-target" style="flex-grow:1; font-weight:500;">${name}</span><span class="delete-name" style="color:#dc3545; padding:5px 10px; font-size:20px; font-weight:bold;">&times;</span>`;
-            row.querySelector('.name-target').onclick = () => { searchInput.value = name; processSelection(); };
-            row.querySelector('.delete-name').onclick = (e) => {
-                e.stopPropagation();
-                if(confirm("Poistetaanko '" + name + "' listalta?")) {
-                    names = names.filter(n => n !== name);
-                    localStorage.setItem('technicianNames', JSON.stringify(names));
-                    updateModalList();
-                }
-            };
-            listDiv.appendChild(row);
-        });
-    }
-
-    function processSelection() {
-        const val = searchInput.value.trim();
-        if (!val) { alert("Kirjoita tai valitse nimi!"); return; }
-        if (!names.includes(val)) {
-            names.push(val);
-            names.sort();
-            localStorage.setItem('technicianNames', JSON.stringify(names));
-        }
-        logAndSave(val);
-    }
-
-    // --- 3. TAPAHTUMAKUUNTELIJAT (Napit ja Kalenteri) ---
-
-    // Huolto-nappi
-    document.querySelector('.service-btn').onclick = function(e) {
-        e.preventDefault();
-        currentType = "huolto";
-        // Asetetaan kalenteriin automaattisesti tämä päivä nappia painaessa
-        document.getElementById('edit-service-date').value = new Date().toISOString().split('T')[0];
-        openModal("Huollon suorittaja", "#28a745");
-    };
-
-    // KV-nappi (varmistetaan että löytyy)
-    function attachKVButton() {
-        let kvBtn = document.getElementById('btn-mark-kv');
-        if (!kvBtn) {
-            const btnHTML = `<button id="btn-mark-kv" class="service-btn" style="background:#6f42c1; display:none; margin-top:10px;">🛡️ MERKITSE KÄYTÖNVALVONTA SUORITETUKSI</button>`;
-            document.querySelector('.service-btn').insertAdjacentHTML('afterend', btnHTML);
-            kvBtn = document.getElementById('btn-mark-kv');
-        }
-        kvBtn.onclick = function(e) {
-            e.preventDefault();
-            currentType = "kv";
-            document.getElementById('edit-monitoring-date').value = new Date().toISOString().split('T')[0];
-            openModal("Käytönvalvonnan suorittaja", "#6f42c1");
-        };
-    }
-    attachKVButton();
-
-    // Kalenterimuutokset
-    document.getElementById('edit-service-date').onchange = function() {
-        if (document.activeElement === this) {
-            currentType = "huolto";
-            openModal("Huollon suorittaja (kalenteri)", "#28a745");
-        }
-    };
-    document.getElementById('edit-monitoring-date').onchange = function() {
-        if (document.activeElement === this) {
-            currentType = "kv";
-            openModal("Käytönvalvonnan suorittaja (kalenteri)", "#6f42c1");
-        }
-    };
-
-    function openModal(title, color) {
-        const t = document.getElementById('pro-modal-title');
-        t.innerText = title;
-        t.style.color = color;
-        searchInput.value = "";
-        modal.style.display = 'flex';
-        updateModalList();
-        searchInput.focus();
-    }
-
-    confirmBtn.onclick = processSelection;
-    cancelBtn.onclick = () => modal.style.display = 'none';
-    searchInput.oninput = updateModalList;
-    searchInput.onkeydown = (e) => { if(e.key === "Enter") processSelection(); };
-
-    // --- 4. HISTORIAN NÄYTTÄMINEN JA JÄRJESTYS ---
 
     window.renderHistory = function(index) {
         const a = asiakkaat[index];
         const listDiv = document.getElementById('history-list');
+        const countSpan = document.getElementById('history-count');
         if (!listDiv) return;
         listDiv.innerHTML = "";
 
         if (a.huoltoLoki && a.huoltoLoki.length > 0) {
-            // Varmistetaan järjestys: uusin pvm ensin
+            if (countSpan) countSpan.innerText = `(${a.huoltoLoki.length} kpl)`;
             const sorted = [...a.huoltoLoki].sort((x, y) => new Date(y.pvm) - new Date(x.pvm));
-            
+            const canEdit = userPerms ? userPerms.canEdit : true;
+
             sorted.forEach(entry => {
-                const isKV = entry.muistiinpano.includes("Käytönvalvonta");
+                const isKV = entry.muistiinpano && entry.muistiinpano.includes("Käytönvalvonta");
                 const color = isKV ? "#6f42c1" : "#28a745";
-                const item = document.createElement('div');
-                item.style.cssText = `border-left:5px solid ${color}; background:#f8f9fa; margin-bottom:8px; padding:10px; border-radius:0 8px 8px 0; position:relative; box-shadow:0 1px 3px rgba(0,0,0,0.1);`;
-                item.innerHTML = `
+                const origIdx = a.huoltoLoki.indexOf(entry);
+                const div = document.createElement('div');
+                div.style.cssText = `border-left:4px solid ${color}; background:white; margin-bottom:6px; padding:8px 26px 8px 8px; border-radius:4px; position:relative; box-shadow:0 1px 2px rgba(0,0,0,0.08);`;
+                div.innerHTML = `
                     <div style="font-size:11px; color:#666; font-weight:bold;">${new Date(entry.pvm).toLocaleDateString('fi-FI')}</div>
-                    <div style="font-size:13px; color:${color}; font-weight:600; margin-top:2px;">${entry.muistiinpano}</div>
-                    <button class="del-log" style="position:absolute; right:5px; top:5px; background:none; border:none; color:#ccc; cursor:pointer; font-size:20px;">&times;</button>
+                    <div style="font-size:12px; color:${color}; font-weight:600; white-space:pre-wrap;">${escapeHTML(entry.muistiinpano)}</div>
+                    ${canEdit ? `<button onclick="poistaLokiMerkinta(${origIdx})" style="position:absolute; right:5px; top:4px; background:none; border:none; color:#dc3545; cursor:pointer; font-size:18px; font-weight:bold;" title="Poista merkintä">&times;</button>` : ''}
                 `;
-                item.querySelector('.del-log').onclick = () => {
-                    if (confirm("Poistetaanko merkintä?")) {
-                        const originalIdx = a.huoltoLoki.indexOf(entry);
-                        a.huoltoLoki.splice(originalIdx, 1);
-                        updateStorage();
-                        renderHistory(index);
-                    }
-                };
-                listDiv.appendChild(item);
+                listDiv.appendChild(div);
             });
         } else {
-            listDiv.innerHTML = '<div style="color:#999; font-size:12px; text-align:center; padding:10px;">Ei merkintöjä.</div>';
+            if (countSpan) countSpan.innerText = "";
+            listDiv.innerHTML = '<div style="color:#999; font-size:12px; text-align:center; padding:8px;">Ei aikaisempia huoltoja.</div>';
         }
     };
 
-    // Ylikirjoitetaan paneelin avaus jotta napit vaihtuvat oikein
-    const oldOpen = window.openPanel;
-    window.openPanel = function(i) {
-        oldOpen(i);
-        const filter = document.getElementById('group-filter').value;
-        const hBtn = document.querySelector('.service-btn');
-        const kvBtn = document.getElementById('btn-mark-kv');
-        if (filter === "Käytönvalvonta") {
-            if(kvBtn) kvBtn.style.display = 'block';
-            hBtn.style.display = 'none';
-        } else {
-            if(kvBtn) kvBtn.style.display = 'none';
-            hBtn.style.display = 'block';
-        }
-    };
+    // --- 4. KALENTERIMUUTOKSEN SUORA KIRJAUS SUORITTAJALLA ---
+    const srvDateEl = document.getElementById('edit-service-date');
+    if (srvDateEl) {
+        srvDateEl.onchange = function() {
+            if (document.activeElement === this && this.value) {
+                logActionType = "huolto";
+                openTechModal("Huollon suorittaja (kalenteri)", "#28a745");
+            }
+        };
+    }
+    const kvDateEl = document.getElementById('edit-monitoring-date');
+    if (kvDateEl) {
+        kvDateEl.onchange = function() {
+            if (document.activeElement === this && this.value) {
+                logActionType = "kv";
+                openTechModal("Käytönvalvonnan suorittaja (kalenteri)", "#6f42c1");
+            }
+        };
+    }
 
-})();
-</script>
-<script>
-(function() {
-    // Ylikirjoitetaan alkuperäinen getMarkerColor-funktio
-    window.getMarkerColor = function(a) {
-        const currentFilter = document.getElementById('group-filter').value;
-        let pvmLista = [];
-
-        // 1. Kerätään kaikki päivämäärät lokista
-        if (a.huoltoLoki && a.huoltoLoki.length > 0) {
-            a.huoltoLoki.forEach(entry => {
-                if (entry.pvm && entry.pvm !== "-") {
-                    // Jos suodatin on KV, huomioidaan vain KV-merkinnät. Muuten vain huollot.
-                    const isKVLog = entry.muistiinpano.includes("Käytönvalvonta");
-                    if (currentFilter === "Käytönvalvonta") {
-                        if (isKVLog) pvmLista.push(new Date(entry.pvm));
-                    } else {
-                        if (!isKVLog) pvmLista.push(new Date(entry.pvm));
-                    }
-                }
+    // --- 5. HAKUTULOKSEN SUURENNETTU NASTA 3 SEKUNNIKSI ---
+    const prevSelectResult = window.selectResult;
+    window.selectResult = function(index) {
+        const a = asiakkaat[index];
+        if (a) {
+            const targetMarker = markers.find(m => {
+                const ll = m.getLatLng();
+                return ll.lat === a.lat && ll.lng === a.lon;
             });
-        }
-
-        // 2. Jos lokista ei löytynyt sopivia päivämääriä, kokeillaan asiakkaan perustietoja
-        if (pvmLista.length === 0) {
-            const backupDate = (currentFilter === "Käytönvalvonta") ? a.monitoringDate : a.lastService;
-            if (backupDate && backupDate !== "-") {
-                pvmLista.push(new Date(backupDate));
+            if (targetMarker) {
+                const origIcon = targetMarker.options.icon;
+                const largeIcon = L.icon({
+                    ...origIcon.options,
+                    iconSize: [50, 82],
+                    iconAnchor: [25, 82],
+                    popupAnchor: [1, -68],
+                    shadowSize: [82, 82]
+                });
+                targetMarker.setIcon(largeIcon);
+                setTimeout(() => targetMarker.setIcon(origIcon), 3000);
             }
         }
-
-        // 3. Etsitään todellinen kalenterissa lähin (tuorein) päivämäärä
-        if (pvmLista.length === 0) return 'blue'; // Ei merkintöjä
-
-        // Lajitellaan päivämäärät niin, että tuorein on ensimmäisenä
-        pvmLista.sort((a, b) => b - a);
-        const tuoreinPvm = pvmLista[0];
-
-        // 4. Lasketaan väri tuoreimman päivämäärän perusteella
-        const tänään = new Date();
-        const interval = (currentFilter === "Käytönvalvonta") ? 6 : parseInt(a.interval || 12);
-        
-        const seuraavaHuolto = new Date(tuoreinPvm);
-        seuraavaHuolto.setMonth(seuraavaHuolto.getMonth() + interval);
-        
-        const varoitusRaja = new Date(seuraavaHuolto);
-        varoitusRaja.setMonth(varoitusRaja.getMonth() - 2);
-        
-        if (tänään >= seuraavaHuolto) return 'red';
-        if (tänään >= varoitusRaja) return 'yellow';
-        return 'green';
+        if (typeof prevSelectResult === 'function') prevSelectResult(index);
     };
 
-    // Pakotetaan kartta päivittymään heti kun lisäosa latautuu
-    if (typeof renderMarkers === 'function') {
-        renderMarkers();
-    }
-    
-    console.log("Nastan värit logiikka päivitetty: Kronologinen järjestys käytössä.");
-})();
-</script>
-<script>
-(function() {
-    // Etsitään elementti, jossa on versiotieto
-    const versionElement = document.querySelector('.version-text');
-    if (versionElement) {
-        versionElement.innerText = 'v.3.60';
-    }
-
-    // Päivitetään myös sivun otsikko (title), jos haluat sen täsmäävän
-    document.title = 'Asiakaskartta Pro - v.3.60';
-})();
-</script>
-<script>
-(function() {
-    // 1. Määritellään karttapohjat
-    const osmPohja = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap'
-    });
-
-    const satelliittiPohja = L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
-        maxZoom: 20,
-        subdomains:['mt0','mt1','mt2','mt3'],
-        attribution: '&copy; Google Maps'
-    });
-
-    const baseMaps = {
-        "Kartta": osmPohja,
-        "Satelliitti": satelliittiPohja
-    };
-
-    // 2. Lisätään hallinta
-    const layerControl = L.control.layers(baseMaps, null, { 
-        position: 'bottomright', 
-        collapsed: true 
-    }).addTo(map);
-
-    // Varmistetaan että kartta latautuu oikein
-    osmPohja.addTo(map);
-
-    // 3. Pakotetaan ikoni näkyviin, jos Leafletin oletuskuva ei lataudu
-    setTimeout(() => {
-        const toggle = document.querySelector('.leaflet-control-layers-toggle');
-        if (toggle && !toggle.innerHTML) {
-            toggle.innerHTML = '🗺️';
-            toggle.style.display = 'flex';
-            toggle.style.alignItems = 'center';
-            toggle.style.justifyContent = 'center';
-            toggle.style.fontSize = '22px';
-            toggle.style.textDecoration = 'none';
-        }
-    }, 500);
-})();
-</script>
-
-<style>
-    /* Pakotetaan painike näkyviin Nimet-napin yläpuolelle */
-    .leaflet-control-layers {
-        margin-bottom: 60px !important; /* Nostetaan selkeästi ylös */
-        margin-right: 12px !important;
-        z-index: 1000 !important;
-        background: white !important;
-        border: 2px solid rgba(0,0,0,0.3) !important;
-        border-radius: 8px !important;
-        width: 44px !important;
-        height: 44px !important;
-    }
-
-    .leaflet-control-layers-expanded {
-        width: auto !important;
-        height: auto !important;
-        padding: 10px !important;
-        background: white !important;
-        color: black !important;
-    }
-
-    /* Tyylitellään valintaruudut */
-    .leaflet-control-layers-base label {
-        display: block;
-        padding: 5px;
-        cursor: pointer;
-        font-weight: bold;
-        font-family: sans-serif;
-        font-size: 14px;
-    }
-</style>
-<script>
-(function() {
-    let idleTimer;
-    let rotationTimer;
-    const idleLimit = 5 * 60 * 1000; // 5 minuuttia (ms)
-    const rotationInterval = 10 * 1000; // 10 sekuntia (ms)
-    
-    // Ryhmät siinä järjestyksessä kuin haluat ne kierrättää
-    const ryhmat = ["Kaikki", "Tilasäiliö", "Kauppa", "Julkinen", "Käytönvalvonta", "muut"];
-    let nykyinenIndeksi = 0;
+    // --- 6. INFONÄYTTÖ-KIERTO (5 MIN KÄYTTÄMÄTTÖMYYDEN JÄLKEEN) ---
+    let idleTimer, rotationTimer;
     let onkoKiertoPaalla = false;
     let alkuperainenRyhma = "";
+    let kiertoIndeksi = 0;
 
-    // Funktio, joka vaihtaa ryhmän
     function vaihdaSeuraavaRyhma() {
         const filter = document.getElementById('group-filter');
-        if (!filter) return;
-
-        nykyinenIndeksi = (nykyinenIndeksi + 1) % ryhmat.length;
-        filter.value = ryhmat[nykyinenIndeksi];
-        
-        // Kutsutaan alkuperäisen koodin funktiota, joka päivittää kartan
-        if (typeof handleGroupFilterChange === 'function') {
-            handleGroupFilterChange();
-        }
-        
-        console.log("Infonäyttö: Näytetään ryhmä " + ryhmat[nykyinenIndeksi]);
+        if (!filter || filter.disabled) return;
+        const ryhmat = ["Kaikki", ...groupsConfig.map(g => g.id)];
+        kiertoIndeksi = (kiertoIndeksi + 1) % ryhmat.length;
+        filter.value = ryhmat[kiertoIndeksi];
+        if (typeof handleGroupFilterChange === 'function') handleGroupFilterChange();
     }
 
     function kaynnistaKierto() {
-        if (onkoKiertoPaalla) return;
-        
-        console.log("Infonäyttö-tila aktivoitu.");
+        const filter = document.getElementById('group-filter');
+        if (onkoKiertoPaalla || !filter || filter.disabled || !authToken) return;
         onkoKiertoPaalla = true;
-        alkuperainenRyhma = document.getElementById('group-filter').value;
-        
-        // Aloitetaan kierto heti
+        alkuperainenRyhma = filter.value;
         vaihdaSeuraavaRyhma();
-        rotationTimer = setInterval(vaihdaSeuraavaRyhma, rotationInterval);
-        
-        // Näytetään pieni ilmoitus näytöllä
-        naytaInfonayttoIlmoitus(true);
+        rotationTimer = setInterval(vaihdaSeuraavaRyhma, 10000);
+        naytaKiertoIlmoitus(true);
     }
 
     function pysaytaKierto() {
         if (!onkoKiertoPaalla) return;
-        
-        console.log("Infonäyttö-tila lopetettu.");
         onkoKiertoPaalla = false;
         clearInterval(rotationTimer);
-        
-        // Palautetaan alkuperäinen ryhmä
         const filter = document.getElementById('group-filter');
         if (filter && alkuperainenRyhma) {
             filter.value = alkuperainenRyhma;
-            if (typeof handleGroupFilterChange === 'function') {
-                handleGroupFilterChange();
-            }
+            if (typeof handleGroupFilterChange === 'function') handleGroupFilterChange();
         }
-        
-        naytaInfonayttoIlmoitus(false);
+        naytaKiertoIlmoitus(false);
     }
 
-    function nollaaAjastimet() {
+    function nollaaKiertoAjastin() {
         pysaytaKierto();
         clearTimeout(idleTimer);
-        idleTimer = setTimeout(kaynnistaKierto, idleLimit);
+        idleTimer = setTimeout(kaynnistaKierto, 5 * 60 * 1000);
     }
 
-    // Visuaalinen ilmoitus kierron ollessa päällä
-    function naytaInfonayttoIlmoitus(nayta) {
-        let alertBox = document.getElementById('rotation-alert');
-        if (!alertBox) {
-            alertBox = document.createElement('div');
-            alertBox.id = 'rotation-alert';
-            alertBox.style.cssText = "position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.7); color:white; padding:10px 20px; border-radius:20px; z-index:10000; font-size:12px; pointer-events:none; transition:opacity 0.5s; display:none;";
-            alertBox.innerHTML = "🔄 Automaattinen kierto päällä • Liikuta hiirtä keskeyttääksesi";
-            document.body.appendChild(alertBox);
+    function naytaKiertoIlmoitus(nayta) {
+        let box = document.getElementById('rotation-alert');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'rotation-alert';
+            box.style.cssText = "position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.75); color:white; padding:10px 20px; border-radius:20px; z-index:10000; font-size:12px; pointer-events:none; display:none;";
+            box.innerText = "🔄 Automaattinen kierto päällä • Liikuta hiirtä keskeyttääksesi";
+            document.body.appendChild(box);
         }
-        alertBox.style.display = nayta ? 'block' : 'none';
+        box.style.display = nayta ? 'block' : 'none';
     }
 
-    // Seurataan käyttäjän toimintaa
-    window.onload = nollaaAjastimet;
-    document.onmousemove = nollaaAjastimet;
-    document.onkeypress = nollaaAjastimet;
-    document.ontouchstart = nollaaAjastimet;
-    document.onclick = nollaaAjastimet;
+    ['mousemove', 'keypress', 'touchstart', 'click'].forEach(evt => document.addEventListener(evt, nollaaKiertoAjastin));
+    nollaaKiertoAjastin();
+})();
+</script>
+<!-- ===================================================================== -->
+<!-- LISÄOSA: TARKENTEIDEN (ESIM. MEIJEREIDEN) JÄRJESTÄMINEN NUOLILLA     -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    // 1. Päivitetään ryhmänhallinnan näkymä sisältämään siirtonuolet (⬅️ ➡️)
+    window.renderGroupMgmtUI = function() {
+        const listDiv = document.getElementById('gm-list');
+        if (!listDiv) return;
 
+        listDiv.innerHTML = groupsConfig.map((g, gIdx) => `
+            <div class="gm-group-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                    <strong>${escapeHTML(g.icon)} ${escapeHTML(g.label)}</strong>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                        <button style="background:#ffc107; color:#333; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="editGroupInfo(${gIdx})" title="Muokkaa ryhmän nimeä tai ikonia">✏️ Nimi/Ikoni</button>
+                        <button style="background:#17a2b8; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="editSubTitle(${gIdx})">🏷️ Tarkenne: ${escapeHTML(g.subLabel || 'Ei')}</button>
+                        <button style="background:#28a745; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="addSubOpt(${gIdx})">➕ Vaihtoehto</button>
+                        ${g.id !== "muut" ? `<button style="background:#dc3545; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;" onclick="delGroup(${gIdx})" title="Poista ryhmä">🗑️</button>` : ''}
+                    </div>
+                </div>
+                <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:4px;">
+                    ${(g.options || []).map((o, oIdx) => `
+                        <span class="gm-tag" style="padding:4px 8px;">
+                            ${oIdx > 0 ? `<button style="border:none;background:none;color:#555;cursor:pointer;font-size:12px;padding:0 2px;" onclick="moveSubOpt(${gIdx},${oIdx},-1)" title="Siirrä vasemmalle / ylös">⬅️</button>` : ''}
+                            <span>${escapeHTML(o)}</span>
+                            ${oIdx < g.options.length - 1 ? `<button style="border:none;background:none;color:#555;cursor:pointer;font-size:12px;padding:0 2px;" onclick="moveSubOpt(${gIdx},${oIdx},1)" title="Siirrä oikealle / alas">➡️</button>` : ''}
+                            <button style="border:none;background:none;color:#007bff;cursor:pointer;font-size:12px;padding:0 2px;margin-left:2px;" onclick="editSubOpt(${gIdx},${oIdx})" title="Muokkaa nimeä">✏️</button>
+                            <button style="border:none;background:none;color:#dc3545;cursor:pointer;font-size:14px;padding:0 2px;font-weight:bold;" onclick="delSubOpt(${gIdx},${oIdx})" title="Poista">&times;</button>
+                        </span>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    };
+
+    // 2. Funktio vaihtoehdon järjestyksen muuttamiseen ja tallennukseen
+    window.moveSubOpt = async function(gIdx, oIdx, direction) {
+        const opts = groupsConfig[gIdx].options;
+        const targetIdx = oIdx + direction;
+        if (targetIdx < 0 || targetIdx >= opts.length) return;
+
+        // Vaihdetaan kahden vierekkäisen vaihtoehdon paikkaa
+        const temp = opts[oIdx];
+        opts[oIdx] = opts[targetIdx];
+        opts[targetIdx] = temp;
+
+        await saveGroupsToCloud();
+    };
 })();
 </script>
 </body>
