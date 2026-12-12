@@ -2643,5 +2643,162 @@
     }
 })();
 </script>
+    <!-- ===================================================================== -->
+<!-- LISÄOSA: INFO-KÄYTTÄJÄN 5 SEK. KIERTO, 60 SEK. VIIVE & IKKUNOIDEN SULKU -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    let infoLoopTimer = null;
+    let infoIdleTimer = null;
+    let infoKeepAliveTimer = null;
+    let infoGroupIdx = 0;
+    let infoKiertoAktiivinen = false;
+
+    function onkoInfoKayttaja() {
+        const userField = document.getElementById('login-user');
+        const typedUser = userField ? userField.value.trim().toLowerCase() : "";
+        if (typedUser === "info") {
+            sessionStorage.setItem('sft_v2_user', 'info');
+        }
+        const savedUser = (sessionStorage.getItem('sft_v2_user') || "").toLowerCase();
+        return savedUser === "info";
+    }
+
+    // Sulkee kaikki avoimet tietoikkunat, taulukot, modaalit ja valikot
+    function suljeKaikkiInfoIkkunat() {
+        // 1. Sivupaneelit (asiakaskortti ja konekortti)
+        const infoPanel = document.getElementById('info-panel');
+        const mcPanel = document.getElementById('machine-card-panel');
+        if (infoPanel) infoPanel.classList.remove('active');
+        if (mcPanel) mcPanel.classList.remove('active');
+
+        // 2. Asetusvalikko ja mahdolliset modaali-ikkunat (käyttäjähallinta, ryhmät, suorittaja, jne.)
+        const settingsMenu = document.getElementById('settings-menu');
+        if (settingsMenu) settingsMenu.style.display = 'none';
+
+        document.querySelectorAll('.modal-backdrop').forEach(modal => {
+            modal.style.display = 'none';
+        });
+
+        // 3. Hakutulokset, hakukenttä ja alaryhmä-suodatin
+        const searchInp = document.getElementById('search-input');
+        const searchRes = document.getElementById('search-results');
+        if (searchInp) searchInp.value = "";
+        if (searchRes) searchRes.style.display = 'none';
+
+        const subFilterBox = document.getElementById('sub-filter-container');
+        if (subFilterBox) subFilterBox.style.display = 'none';
+
+        // 4. Nollataan tilat, nimilaput ja osoitteen siirtotila
+        if (typeof currentIndex !== 'undefined') currentIndex = null;
+        if (typeof isRelocating !== 'undefined') isRelocating = false;
+        if (typeof activeColorFilter !== 'undefined') activeColorFilter = null;
+
+        const mapEl = document.getElementById('map');
+        if (mapEl) mapEl.classList.remove('map-select-active');
+
+        if (typeof markers !== 'undefined' && Array.isArray(markers)) {
+            markers.forEach(m => m.closeTooltip());
+        }
+        if (typeof map !== 'undefined' && map) {
+            map.closePopup();
+        }
+    }
+
+    // Vaihtaa seuraavaan sallittuun ryhmään
+    function vaihdaSeuraavaInfoRyhma() {
+        const filter = document.getElementById('group-filter');
+        if (!filter || filter.disabled) return;
+
+        const sallitutRyhmat = Array.from(filter.options).map(opt => opt.value);
+        if (sallitutRyhmat.length <= 1) return;
+
+        infoGroupIdx = (infoGroupIdx + 1) % sallitutRyhmat.length;
+        filter.value = sallitutRyhmat[infoGroupIdx];
+
+        if (typeof handleGroupFilterChange === 'function') {
+            handleGroupFilterChange();
+        }
+        if (typeof map !== 'undefined' && typeof FINLAND_CENTER !== 'undefined') {
+            map.flyTo(FINLAND_CENTER, window.innerWidth <= 768 ? 5 : FINLAND_ZOOM);
+        }
+    }
+
+    // Sulkee ikkunat ja käynnistää 5 sekunnin kierron
+    function kaynnistaInfoKierto() {
+        if (!authToken || !onkoInfoKayttaja() || infoKiertoAktiivinen) return;
+        infoKiertoAktiivinen = true;
+
+        // Suljetaan kaikki ruudulle jääneet ikkunat ja kortit ennen kierron aloitusta
+        suljeKaikkiInfoIkkunat();
+
+        vaihdaSeuraavaInfoRyhma();
+        clearInterval(infoLoopTimer);
+        infoLoopTimer = setInterval(vaihdaSeuraavaInfoRyhma, 5000); // 5 sekuntia
+    }
+
+    // Pysäyttää kierron kun näyttöön kosketaan, ja ajastaa uuden aloituksen 60 sekunnin päähän
+    function keskeytaJaAjastaInfoKierto() {
+        if (!authToken || !onkoInfoKayttaja()) return;
+
+        if (infoKiertoAktiivinen) {
+            infoKiertoAktiivinen = false;
+            clearInterval(infoLoopTimer);
+        }
+
+        clearTimeout(infoIdleTimer);
+        infoIdleTimer = setTimeout(kaynnistaInfoKierto, 60000); // 60 sekuntia
+    }
+
+    function alustaInfoTila() {
+        if (!authToken || !onkoInfoKayttaja()) return;
+
+        const oldAlert = document.getElementById('rotation-alert');
+        if (oldAlert) oldAlert.style.display = 'none';
+
+        clearTimeout(infoIdleTimer);
+        infoIdleTimer = setTimeout(kaynnistaInfoKierto, 2000);
+
+        clearInterval(infoKeepAliveTimer);
+        infoKeepAliveTimer = setInterval(async () => {
+            if (typeof loadAllFromCloud === 'function') {
+                try { await loadAllFromCloud(); } catch (e) {}
+            }
+        }, 3 * 60 * 1000);
+    }
+
+    ['mousemove', 'mousedown', 'touchstart', 'touchmove', 'wheel', 'keydown', 'click'].forEach(evt => {
+        document.addEventListener(evt, keskeytaJaAjastaInfoKierto, { passive: true });
+    });
+
+    const origLogout = window.logout;
+    window.logout = function(manual) {
+        if (onkoInfoKayttaja() && manual !== true) {
+            if (typeof loadAllFromCloud === 'function') loadAllFromCloud();
+            return;
+        }
+        infoKiertoAktiivinen = false;
+        clearInterval(infoLoopTimer);
+        clearTimeout(infoIdleTimer);
+        clearInterval(infoKeepAliveTimer);
+        sessionStorage.removeItem('sft_v2_user');
+        if (typeof origLogout === 'function') origLogout();
+    };
+
+    const prevApplyPerms = window.applyUserPermissions;
+    window.applyUserPermissions = function() {
+        if (typeof prevApplyPerms === 'function') {
+            prevApplyPerms();
+        }
+        if (onkoInfoKayttaja()) {
+            alustaInfoTila();
+        }
+    };
+
+    if (typeof authToken !== 'undefined' && authToken && onkoInfoKayttaja()) {
+        alustaInfoTila();
+    }
+})();
+</script>
 </body>
 </html>
