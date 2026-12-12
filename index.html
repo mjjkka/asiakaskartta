@@ -2800,5 +2800,38 @@
     }
 })();
 </script>
+    <!-- ===================================================================== -->
+<!-- LISÄOSA: SALLII INFO-KÄYTTÄJÄN ULOSKIRJAUTUMISEN NAPISTA              -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    // 1. Etkitään "Kirjaudu ulos" -nappi ja merkitään manuaalinen uloskirjautuminen
+    document.querySelectorAll('button').forEach(btn => {
+        const teksti = (btn.innerText || "").toLowerCase();
+        const onclickAttr = (btn.getAttribute('onclick') || "").toLowerCase();
+        if (teksti.includes('kirjaudu ulos') || onclickAttr.includes('logout')) {
+            btn.addEventListener('click', function() {
+                window._manualLogoutRequested = true;
+            }, true); // Capture-vaiheessa, eli suoritetaan ennen varsinaista logout()-kutsua
+        }
+    });
+
+    // 2. Päivitetään logout-funktio päästämään manuaalinen uloskirjautuminen aina läpi
+    const prevLogout = window.logout;
+    window.logout = function(manual) {
+        if (manual === true || window._manualLogoutRequested === true) {
+            window._manualLogoutRequested = false;
+            sessionStorage.removeItem('sft_v2_user');
+            if (typeof prevLogout === 'function') {
+                prevLogout(true);
+            }
+            return;
+        }
+        if (typeof prevLogout === 'function') {
+            prevLogout(manual);
+        }
+    };
+})();
+</script>
 </body>
 </html>
