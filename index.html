@@ -3485,18 +3485,19 @@
 })();
 </script>
 <!-- ===================================================================== -->
-<!-- LISÄOSA: KONEKORTIN VALOKUVIEN LISÄYS, KATSELU JA POISTO (KEVYT)     -->
+<!-- LISÄOSA: KONEKORTIN VALOKUVAT HD-LAADULLA (TERÄVÄT TYYPPIKILVET)      -->
 <!-- ===================================================================== -->
 <script>
 (function() {
-    const MAX_PHOTOS_PER_CARD = 3; // 3 kevyttä kuvaa mahtuu varmasti yhteen Google Sheets -soluun
+    const MAX_PHOTOS_PER_CARD = 4;
+    const CHUNK_SIZE = 38000; // Turvallinen solukoko Google Sheetsille (< 50 000 merkkiä)
 
     if (!document.getElementById('mc-photo-lightbox')) {
         const lightboxHTML = `
-            <div id="mc-photo-lightbox" class="modal-backdrop" style="z-index: 10020; background: rgba(15, 23, 42, 0.88);" onclick="this.style.display='none'">
-                <div style="position:relative; max-width:94vw; max-height:90vh; display:flex; flex-direction:column; align-items:center;" onclick="event.stopPropagation()">
-                    <button type="button" onclick="document.getElementById('mc-photo-lightbox').style.display='none'" style="position:absolute; top:-42px; right:0; background:white; border:none; width:36px; height:36px; border-radius:50%; font-size:22px; cursor:pointer; font-weight:bold;">&times;</button>
-                    <img id="mc-lightbox-img" src="" alt="Konekortin kuva" style="max-width:94vw; max-height:82vh; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,0.5); object-fit:contain; background:#000;">
+            <div id="mc-photo-lightbox" class="modal-backdrop" style="z-index: 10020; background: rgba(15, 23, 42, 0.92);" onclick="this.style.display='none'">
+                <div style="position:relative; max-width:96vw; max-height:92vh; display:flex; flex-direction:column; align-items:center;" onclick="event.stopPropagation()">
+                    <button type="button" onclick="document.getElementById('mc-photo-lightbox').style.display='none'" style="position:absolute; top:-44px; right:0; background:white; border:none; width:38px; height:38px; border-radius:50%; font-size:22px; cursor:pointer; font-weight:bold;">&times;</button>
+                    <img id="mc-lightbox-img" src="" alt="Konekortin kuva" style="max-width:96vw; max-height:84vh; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,0.6); object-fit:contain; background:#000;">
                     <div id="mc-lightbox-caption" style="color:white; font-size:13px; margin-top:10px; font-weight:500;"></div>
                 </div>
             </div>
@@ -3504,14 +3505,14 @@
         document.body.insertAdjacentHTML('beforeend', lightboxHTML);
     }
 
-    // Pakkaa kuvan niin kevyeksi (< 16 000 merkkiä), että Google Sheets tallentaa sen varmasti
-    function pakkaaKuva(file) {
+    // 1. Pakkaa kuvan terävään HD-laatuun (1400 px, laatu 0.82 -> tyyppikilvet luettavissa)
+    function pakkaaKuvaHD(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxSide = 480;
+                    const maxSide = 1400;
                     let w = img.width;
                     let h = img.height;
 
@@ -3529,18 +3530,12 @@
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, 0, 0, w, h);
 
-                    let quality = 0.48;
-                    let dataUrl = canvas.toDataURL('image/jpeg', quality);
-
-                    // Jos kuva on silti yli 16 000 merkkiä, tiivistetään vielä hieman
-                    while (dataUrl.length > 16000 && quality > 0.2) {
-                        quality -= 0.08;
-                        dataUrl = canvas.toDataURL('image/jpeg', quality);
-                    }
-
-                    resolve(dataUrl);
+                    // Terävä JPEG-laatu (0.82)
+                    resolve(canvas.toDataURL('image/jpeg', 0.82));
                 };
                 img.onerror = () => reject(new Error("Kuvan lukeminen epäonnistui."));
                 img.src = e.target.result;
@@ -3550,7 +3545,35 @@
         });
     }
 
-    function haeAsiakkaanKuvat(asiakas) {
+    // 2. Pilkkoo ja kokoaa kuvat Google Sheetsin solurajojen mukaisesti
+    function pilkoKuvatTallennukseen(asiakas) {
+        if (!asiakas || !asiakas.machineCard) return;
+        const photos = Array.isArray(asiakas.machineCard.photos) ? asiakas.machineCard.photos : [];
+
+        // Poistetaan vanhat palat
+        Object.keys(asiakas).forEach(k => {
+            if (k.startsWith('_pchunk_')) delete asiakas[k];
+        });
+
+        if (photos.length === 0) {
+            delete asiakas.machineCard.photos;
+            return;
+        }
+
+        // Koodataan kuvataulukko ja pilkotaan 38 000 merkin lohkoihin
+        const fullJson = JSON.stringify(photos);
+        const totalChunks = Math.ceil(fullJson.length / CHUNK_SIZE);
+        asiakas._pchunk_count = totalChunks;
+
+        for (let i = 0; i < totalChunks; i++) {
+            asiakas['_pchunk_' + i] = fullJson.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+        }
+
+        // Poistetaan raaka iso taulukko machineCard-solusta, jotta 50 000 merkin raja ei ylity
+        delete asiakas.machineCard.photos;
+    }
+
+    function kokoaKuvatAsiakkaalle(asiakas) {
         if (!asiakas) return [];
         if (asiakas.machineCard && typeof asiakas.machineCard === "string") {
             try { asiakas.machineCard = JSON.parse(asiakas.machineCard); } catch (e) { asiakas.machineCard = {}; }
@@ -3558,15 +3581,35 @@
         if (!asiakas.machineCard || typeof asiakas.machineCard !== "object") {
             asiakas.machineCard = {};
         }
-        if (typeof asiakas.machineCard.photos === "string") {
-            try { asiakas.machineCard.photos = JSON.parse(asiakas.machineCard.photos); } catch (e) { asiakas.machineCard.photos = []; }
+
+        // Jos kuvat ovat jo koottuna muistissa
+        if (Array.isArray(asiakas.machineCard.photos) && asiakas.machineCard.photos.length > 0) {
+            return asiakas.machineCard.photos;
         }
-        if (!Array.isArray(asiakas.machineCard.photos)) {
-            asiakas.machineCard.photos = [];
+
+        // Kootaan pilkotuista lohkoista takaisin yhtenäiseksi kuvaksi
+        const count = parseInt(asiakas._pchunk_count || 0, 10);
+        if (count > 0) {
+            let combined = "";
+            for (let i = 0; i < count; i++) {
+                if (asiakas['_pchunk_' + i]) combined += asiakas['_pchunk_' + i];
+            }
+            if (combined) {
+                try {
+                    const parsed = JSON.parse(combined);
+                    if (Array.isArray(parsed)) {
+                        asiakas.machineCard.photos = parsed;
+                        return parsed;
+                    }
+                } catch (e) {}
+            }
         }
+
+        asiakas.machineCard.photos = [];
         return asiakas.machineCard.photos;
     }
 
+    // 3. Piirtää kuvaosion konekortin sisään
     function renderMachinePhotos() {
         const panel = document.getElementById('machine-card-panel');
         if (!panel || currentIndex === null) return;
@@ -3575,7 +3618,7 @@
         if (oldSection) oldSection.remove();
 
         const a = asiakkaat[currentIndex];
-        const photos = haeAsiakkaanKuvat(a);
+        const photos = kokoaKuvatAsiakkaalle(a);
         const canEdit = userPerms ? userPerms.canEdit : true;
 
         const section = document.createElement('div');
@@ -3601,14 +3644,14 @@
 
         const uploadBtnHTML = (canEdit && photos.length < MAX_PHOTOS_PER_CARD) ? `
             <label for="mc-photo-upload" style="display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:10px; padding:10px 12px; background:white; color:var(--primary); border:1px dashed var(--primary); border-radius:10px; font-size:13px; font-weight:600; cursor:pointer;">
-                📷 Lisää tai ota valokuva (${photos.length}/${MAX_PHOTOS_PER_CARD})
+                📷 Lisää tai ota HD-valokuva (${photos.length}/${MAX_PHOTOS_PER_CARD})
             </label>
             <input type="file" id="mc-photo-upload" accept="image/*" style="display:none;">
         ` : (canEdit ? `<div style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-top:8px;">Enimmäismäärä (${MAX_PHOTOS_PER_CARD} kuvaa) täynnä. Poista vanha kuva lisätäksesi uuden.</div>` : '');
 
         section.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <div class="info-label" style="margin:0;">📸 Laitteiston valokuvat</div>
+                <div class="info-label" style="margin:0;">📸 Laitteiston valokuvat (HD)</div>
                 <span style="font-size:11px; color:var(--text-muted);">${photos.length} / ${MAX_PHOTOS_PER_CARD}</span>
             </div>
             ${gridHTML}
@@ -3625,23 +3668,22 @@
                 const file = e.target.files[0];
                 if (!file || currentIndex === null) return;
 
-                showSyncStatus("⏳ Pakataan ja tallennetaan kuvaa...");
+                showSyncStatus("⏳ Käsitellään HD-kuvaa...");
                 try {
-                    const compressed = await pakkaaKuva(file);
+                    const hdDataUrl = await pakkaaKuvaHD(file);
                     const a = asiakkaat[currentIndex];
-                    const currentPhotos = haeAsiakkaanKuvat(a);
+                    const currentPhotos = kokoaKuvatAsiakkaalle(a);
 
                     currentPhotos.push({
                         id: "img_" + Date.now(),
                         date: new Date().toLocaleDateString('fi-FI'),
-                        data: compressed
+                        data: hdDataUrl
                     });
 
                     try {
                         localStorage.setItem("sft_v5_photos_" + a.id, JSON.stringify(currentPhotos));
                     } catch (storageErr) {}
 
-                    localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
                     renderMachinePhotos();
                     await saveSingleClientToCloud(a);
                 } catch (err) {
@@ -3651,14 +3693,15 @@
         }
     }
 
+    // 4. Kuvan suurentaminen ja poistaminen
     window._mcOpenPhoto = function(idx) {
         if (currentIndex === null) return;
-        const photos = haeAsiakkaanKuvat(asiakkaat[currentIndex]);
+        const photos = kokoaKuvatAsiakkaalle(asiakkaat[currentIndex]);
         const photo = photos[idx];
         if (!photo) return;
 
         document.getElementById('mc-lightbox-img').src = photo.data;
-        document.getElementById('mc-lightbox-caption').innerText = photo.date ? `Tallennettu: ${photo.date}` : "";
+        document.getElementById('mc-lightbox-caption').innerText = photo.date ? `Tallennettu: ${photo.date} (Klikkaa taustaa sulkeaksesi)` : "";
         document.getElementById('mc-photo-lightbox').style.display = 'flex';
     };
 
@@ -3667,23 +3710,40 @@
         if (!confirm("Poistetaanko tämä valokuva konekortista?")) return;
 
         const a = asiakkaat[currentIndex];
-        const photos = haeAsiakkaanKuvat(a);
+        const photos = kokoaKuvatAsiakkaalle(a);
         photos.splice(idx, 1);
 
         try {
             localStorage.setItem("sft_v5_photos_" + a.id, JSON.stringify(photos));
         } catch (storageErr) {}
 
-        localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
         renderMachinePhotos();
         await saveSingleClientToCloud(a);
+    };
+
+    // 5. Koukataan pilvitallennus, konekortin avaus ja tallennus
+    const origCloudSave = window.saveSingleClientToCloud;
+    window.saveSingleClientToCloud = async function(clientObj) {
+        if (clientObj) {
+            const photosCopy = [...kokoaKuvatAsiakkaalle(clientObj)];
+            pilkoKuvatTallennukseen(clientObj);
+            try {
+                return await origCloudSave(clientObj);
+            } finally {
+                // Palautetaan kuvat takaisin muistiin heti lähetyksen jälkeen
+                if (!clientObj.machineCard) clientObj.machineCard = {};
+                clientObj.machineCard.photos = photosCopy;
+                localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+            }
+        }
+        return await origCloudSave(clientObj);
     };
 
     const prevOpenMc = window.openMachineCard;
     window.openMachineCard = function() {
         if (currentIndex !== null && asiakkaat[currentIndex]) {
             const a = asiakkaat[currentIndex];
-            const photos = haeAsiakkaanKuvat(a);
+            const photos = kokoaKuvatAsiakkaalle(a);
             if (photos.length === 0) {
                 try {
                     const backup = JSON.parse(localStorage.getItem("sft_v5_photos_" + a.id) || "[]");
@@ -3709,28 +3769,16 @@
     window.saveChanges = async function() {
         const idxToSave = currentIndex;
         let preservedPhotos = [];
-
         if (idxToSave !== null && asiakkaat[idxToSave]) {
-            preservedPhotos = [...haeAsiakkaanKuvat(asiakkaat[idxToSave])];
+            preservedPhotos = [...kokoaKuvatAsiakkaalle(asiakkaat[idxToSave])];
         }
 
-        const origCloudSave = window.saveSingleClientToCloud;
-        window.saveSingleClientToCloud = async function(clientObj) {
-            if (clientObj && preservedPhotos.length > 0) {
-                if (!clientObj.machineCard || typeof clientObj.machineCard !== "object") {
-                    clientObj.machineCard = {};
-                }
-                clientObj.machineCard.photos = preservedPhotos;
+        if (typeof origSaveChanges === 'function') {
+            if (idxToSave !== null && asiakkaat[idxToSave]) {
+                if (!asiakkaat[idxToSave].machineCard) asiakkaat[idxToSave].machineCard = {};
+                asiakkaat[idxToSave].machineCard.photos = preservedPhotos;
             }
-            return await origCloudSave(clientObj);
-        };
-
-        try {
-            if (typeof origSaveChanges === 'function') {
-                await origSaveChanges();
-            }
-        } finally {
-            window.saveSingleClientToCloud = origCloudSave;
+            await origSaveChanges();
         }
     };
 })();
