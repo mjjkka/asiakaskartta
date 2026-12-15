@@ -3485,13 +3485,12 @@
 })();
 </script>
 <!-- ===================================================================== -->
-<!-- LISÄOSA: KONEKORTIN VALOKUVIEN LISÄYS, KATSELU JA POISTO (KORJATTU)   -->
+<!-- LISÄOSA: KONEKORTIN VALOKUVIEN LISÄYS, KATSELU JA POISTO (KEVYT)     -->
 <!-- ===================================================================== -->
 <script>
 (function() {
-    const MAX_PHOTOS_PER_CARD = 4;
+    const MAX_PHOTOS_PER_CARD = 3; // 3 kevyttä kuvaa mahtuu varmasti yhteen Google Sheets -soluun
 
-    // 1. Luodaan koko ruudun kuvan katseluikkuna (Lightbox) vain kerran
     if (!document.getElementById('mc-photo-lightbox')) {
         const lightboxHTML = `
             <div id="mc-photo-lightbox" class="modal-backdrop" style="z-index: 10020; background: rgba(15, 23, 42, 0.88);" onclick="this.style.display='none'">
@@ -3505,14 +3504,14 @@
         document.body.insertAdjacentHTML('beforeend', lightboxHTML);
     }
 
-    // 2. Pakkaa ja skaalaa kuvan automaattisesti kevyeen muotoon
+    // Pakkaa kuvan niin kevyeksi (< 16 000 merkkiä), että Google Sheets tallentaa sen varmasti
     function pakkaaKuva(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxSide = 700;
+                    const maxSide = 480;
                     let w = img.width;
                     let h = img.height;
 
@@ -3532,7 +3531,16 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
 
-                    resolve(canvas.toDataURL('image/jpeg', 0.60));
+                    let quality = 0.48;
+                    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+                    // Jos kuva on silti yli 16 000 merkkiä, tiivistetään vielä hieman
+                    while (dataUrl.length > 16000 && quality > 0.2) {
+                        quality -= 0.08;
+                        dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    }
+
+                    resolve(dataUrl);
                 };
                 img.onerror = () => reject(new Error("Kuvan lukeminen epäonnistui."));
                 img.src = e.target.result;
@@ -3542,7 +3550,6 @@
         });
     }
 
-    // Apufunktio: varmistaa että kuvataulukko on luettavassa muodossa (myös jos se palautuu pilvestä tekstinä)
     function haeAsiakkaanKuvat(asiakas) {
         if (!asiakas) return [];
         if (asiakas.machineCard && typeof asiakas.machineCard === "string") {
@@ -3560,7 +3567,6 @@
         return asiakas.machineCard.photos;
     }
 
-    // 3. Piirtää kuvaosion konekortin sisään
     function renderMachinePhotos() {
         const panel = document.getElementById('machine-card-panel');
         if (!panel || currentIndex === null) return;
@@ -3631,7 +3637,6 @@
                         data: compressed
                     });
 
-                    // Tallennetaan myös selaimen varmuusmuistiin asiakkaan ID:llä
                     try {
                         localStorage.setItem("sft_v5_photos_" + a.id, JSON.stringify(currentPhotos));
                     } catch (storageErr) {}
@@ -3646,7 +3651,6 @@
         }
     }
 
-    // 4. Kuvan suurentaminen ja poistaminen
     window._mcOpenPhoto = function(idx) {
         if (currentIndex === null) return;
         const photos = haeAsiakkaanKuvat(asiakkaat[currentIndex]);
@@ -3675,13 +3679,11 @@
         await saveSingleClientToCloud(a);
     };
 
-    // 5. Koukataan konekortin avaus ja tallennus niin, etteivät kuvat koskaan katoa
     const prevOpenMc = window.openMachineCard;
     window.openMachineCard = function() {
         if (currentIndex !== null && asiakkaat[currentIndex]) {
             const a = asiakkaat[currentIndex];
             const photos = haeAsiakkaanKuvat(a);
-            // Jos pilvestä ei tullut kuvia (esim. vanha Apps Script -skripti), palautetaan paikallinen varmuuskopio
             if (photos.length === 0) {
                 try {
                     const backup = JSON.parse(localStorage.getItem("sft_v5_photos_" + a.id) || "[]");
@@ -3703,7 +3705,6 @@
         };
     }
 
-    // Estetään saveChanges-funktiota tyhjentämästä kuvia ennen pilvitallennusta
     const origSaveChanges = window.saveChanges;
     window.saveChanges = async function() {
         const idxToSave = currentIndex;
@@ -3713,7 +3714,6 @@
             preservedPhotos = [...haeAsiakkaanKuvat(asiakkaat[idxToSave])];
         }
 
-        // Koukataan saveSingleClientToCloud hetkellisesti, jotta kuvat ovat varmasti mukana lähetettävässä paketissa
         const origCloudSave = window.saveSingleClientToCloud;
         window.saveSingleClientToCloud = async function(clientObj) {
             if (clientObj && preservedPhotos.length > 0) {
