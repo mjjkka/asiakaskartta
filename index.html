@@ -3435,56 +3435,6 @@
 })();
 </script>
 <!-- ===================================================================== -->
-<!-- LISÄOSA: NASTOJEN NIMIKYLTIT AUTOMAATTISESTI LÄHELLE ZOOMATESSA       -->
-<!-- ===================================================================== -->
-<script>
-(function() {
-    // Zoomaustaso, jolla nimikyltit ilmestyvät automaattisesti (11 = kunta/kaupunginosataso)
-    const AUTO_NAME_ZOOM = 11;
-
-    function paivitaZoomNimikyltit() {
-        if (typeof map === 'undefined' || !map || !Array.isArray(markers)) return;
-
-        const nykyinenZoom = Math.round(map.getZoom());
-        const naytaKaikki = (typeof namesVisible !== 'undefined' && namesVisible === true) || (nykyinenZoom >= AUTO_NAME_ZOOM);
-
-        markers.forEach((m) => {
-            if (naytaKaikki) {
-                if (!m.isTooltipOpen()) {
-                    m.openTooltip();
-                }
-            } else {
-                if (m.isTooltipOpen()) {
-                    m.closeTooltip();
-                }
-            }
-        });
-    }
-
-    // 1. Kuunnellaan kartan zoomausta ja siirtämistä
-    if (typeof map !== 'undefined' && map) {
-        map.on('zoomend', paivitaZoomNimikyltit);
-        map.on('moveend', paivitaZoomNimikyltit);
-    }
-
-    // 2. Päivitetään nimikyltit myös heti kun nastat piirretään uudelleen (suodattimen vaihto tms.)
-    const origRenderMarkers = window.renderMarkers;
-    window.renderMarkers = function() {
-        if (typeof origRenderMarkers === 'function') {
-            origRenderMarkers();
-        }
-        paivitaZoomNimikyltit();
-    };
-
-    // 3. Koukataan kartan klikkaus niin, ettei se sulje nimikylttejä jos ollaan lähellä zoomattuna
-    if (typeof map !== 'undefined' && map) {
-        map.on('click', () => {
-            setTimeout(paivitaZoomNimikyltit, 50);
-        });
-    }
-})();
-</script>
-<!-- ===================================================================== -->
 <!-- LISÄOSA: KONEKORTIN VALOKUVAT HD-LAADULLA (TERÄVÄT TYYPPIKILVET)      -->
 <!-- ===================================================================== -->
 <script>
