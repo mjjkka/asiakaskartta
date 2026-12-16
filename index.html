@@ -1163,7 +1163,7 @@
 
     <script>
         // *** UUSI ERILLINEN TESTIPALVELIN ***
-        const API_URL = "https://script.google.com/macros/s/AKfycbzfPv7VDP_PFDPUOHaZ0IN8XclVtZjuhFS0NpJDGdqLewNlLIIXRz8kKB7sT4RJ8isuEw/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbwa4OzBYTUT6uFDsa4dy8aBKJsjeYMZ7oR8WZyMBDBYHHwhgt6OYJVclhVpabIg4fj-PA/exec";
 
         // Eristetyt muistiavaimet v.5 -versiolle
         const STORAGE_KEY_TOKEN = "sft_v5_token";
@@ -3731,6 +3731,382 @@
             await origSaveChanges();
         }
     };
+})();
+</script>
+<!-- ===================================================================== -->
+<!-- LISÄOSA: ASIAKASKOHTAINEN KONEKORTIN ERISTYS JA YLIKIRJOITUSSUOJA      -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    let activeClientId = null;
+
+    // 1. Varmistaa, että jokaisella asiakkaalla on uniikki ID ja täysin oma konekortti-objekti
+    function eristaYksiKonekortti(asiakas, seenIds) {
+        if (!asiakas || typeof asiakas !== "object") return;
+
+        const rawId = String(asiakas.id || "").trim();
+        if (!rawId || (seenIds && seenIds.has(rawId))) {
+            asiakas.id = "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        }
+        if (seenIds) seenIds.add(String(asiakas.id));
+
+        if (typeof asiakas.machineCard === "string") {
+            try {
+                asiakas.machineCard = JSON.parse(asiakas.machineCard);
+            } catch (e) {
+                asiakas.machineCard = {};
+            }
+        }
+
+        if (!asiakas.machineCard || typeof asiakas.machineCard !== "object" || Array.isArray(asiakas.machineCard)) {
+            asiakas.machineCard = {};
+        } else {
+            // Syväkopio katkaisee mahdolliset jaetut muistiviittaukset asiakkaiden välillä
+            asiakas.machineCard = JSON.parse(JSON.stringify(asiakas.machineCard));
+        }
+    }
+
+    function eristaKaikkienKonekortit() {
+        if (!Array.isArray(asiakkaat)) return;
+        const seenIds = new Set();
+        asiakkaat.forEach(a => eristaYksiKonekortti(a, seenIds));
+    }
+
+    // Tyhjentää konekortin DOM-kentät, jottei edellisen asiakkaan data jää muistiin
+    function tyhjennaKonekorttiDOM() {
+        const mcPanel = document.getElementById('machine-card-panel');
+        if (!mcPanel) return;
+        delete mcPanel.dataset.ownerId;
+
+        if (typeof window._mcToggleEditMode === "function") {
+            mcPanel.innerHTML = "";
+        } else {
+            mcPanel.querySelectorAll('input[id^="mc-"], textarea[id^="mc-"]').forEach(el => {
+                if (el.type !== "file") el.value = "";
+            });
+        }
+    }
+
+    // 2. Pilvilatauksen yhteydessä eristetään kaikki kortit ja pidetään avoin asiakas kohdallaan
+    const prevLoadAll = window.loadAllFromCloud;
+    window.loadAllFromCloud = async function() {
+        if (typeof prevLoadAll === "function") {
+            await prevLoadAll();
+        }
+        eristaKaikkienKonekortit();
+
+        if (activeClientId !== null && Array.isArray(asiakkaat)) {
+            const uusiIdx = asiakkaat.findIndex(c => String(c.id) === String(activeClientId));
+            if (uusiIdx !== -1) {
+                currentIndex = uusiIdx;
+            } else {
+                window.closeMachineCard();
+                window.closePanel();
+            }
+        }
+    };
+
+    // 3. Asiakasta vaihdettaessa suljetaan ja tyhjennetään aina edellisen asiakkaan konekortti
+    const prevOpenPanel = window.openPanel;
+    window.openPanel = function(index) {
+        window.closeMachineCard();
+        if (Array.isArray(asiakkaat) && asiakkaat[index]) {
+            eristaYksiKonekortti(asiakkaat[index]);
+            activeClientId = String(asiakkaat[index].id);
+        } else {
+            activeClientId = null;
+        }
+        if (typeof prevOpenPanel === "function") {
+            prevOpenPanel(index);
+        }
+    };
+
+    // 4. Asiakaskortin sulkeminen sulkee ja tyhjentää myös konekortin
+    const prevClosePanel = window.closePanel;
+    window.closePanel = function() {
+        window.closeMachineCard();
+        activeClientId = null;
+        if (typeof prevClosePanel === "function") {
+            prevClosePanel();
+        }
+    };
+
+    // 5. Konekortin sulkeminen tyhjentää kentät DOM:sta
+    const prevCloseMachineCard = window.closeMachineCard;
+    window.closeMachineCard = function() {
+        if (typeof prevCloseMachineCard === "function") {
+            prevCloseMachineCard();
+        } else {
+            const mcPanel = document.getElementById('machine-card-panel');
+            if (mcPanel) mcPanel.classList.remove('active');
+        }
+        tyhjennaKonekorttiDOM();
+    };
+
+    // 6. Konekortin avaus lukitsee ja lataa VAIN valitun asiakkaan omat tiedot
+    const prevOpenMachineCard = window.openMachineCard;
+    window.openMachineCard = function() {
+        if (activeClientId !== null && Array.isArray(asiakkaat)) {
+            const oikeaIdx = asiakkaat.findIndex(c => String(c.id) === String(activeClientId));
+            if (oikeaIdx !== -1) currentIndex = oikeaIdx;
+        }
+        if (currentIndex === null || !asiakkaat[currentIndex]) return;
+
+        const a = asiakkaat[currentIndex];
+        eristaYksiKonekortti(a);
+        activeClientId = String(a.id);
+
+        // Tyhjennetään vanhat DOM-elementit ENNEN piirtoa, jotta buildMachineCardUI
+        // lukee tiedot aina asiakkaan omasta machineCard-objektista
+        tyhjennaKonekorttiDOM();
+
+        if (typeof prevOpenMachineCard === "function") {
+            prevOpenMachineCard();
+        }
+
+        const mcPanel = document.getElementById('machine-card-panel');
+        if (mcPanel) {
+            mcPanel.dataset.ownerId = String(a.id);
+            const otsikko = document.getElementById('mc-cust-name');
+            if (otsikko) otsikko.innerText = a.name || "-";
+
+            const ohitettavat = new Set(["mc-new-field-name", "mc-new-field-type", "mc-photo-upload"]);
+            mcPanel.querySelectorAll('input[id^="mc-"], textarea[id^="mc-"]').forEach(el => {
+                if (ohitettavat.has(el.id) || el.type === "file") return;
+                const avain = el.id.slice(3);
+                el.value = (a.machineCard && a.machineCard[avain] != null) ? String(a.machineCard[avain]) : "";
+                if (el.tagName === "TEXTAREA" && typeof autoResizeTextarea === "function") {
+                    autoResizeTextarea(el);
+                }
+            });
+        }
+    };
+
+    // 7. Tallennus tarkistaa kortin omistajan ja estää tietojen kopioitumisen & nollautumisen
+    const prevSaveChanges = window.saveChanges;
+    window.saveChanges = async function() {
+        if (activeClientId !== null && Array.isArray(asiakkaat)) {
+            const oikeaIdx = asiakkaat.findIndex(c => String(c.id) === String(activeClientId));
+            if (oikeaIdx !== -1) currentIndex = oikeaIdx;
+        }
+        if (currentIndex === null || !asiakkaat[currentIndex]) return;
+
+        const a = asiakkaat[currentIndex];
+        eristaYksiKonekortti(a);
+
+        const mcPanel = document.getElementById('machine-card-panel');
+        if (mcPanel && mcPanel.classList.contains('active')) {
+            // Tallennetaan konekortin kentät vain, jos avoin konekortti kuuluu tälle asiakkaalle
+            if (mcPanel.dataset.ownerId === String(a.id)) {
+                const nykyisetKuvat = (a.machineCard && Array.isArray(a.machineCard.photos))
+                    ? JSON.parse(JSON.stringify(a.machineCard.photos))
+                    : [];
+
+                const uusiKonekortti = {};
+                const ohitettavat = new Set(["mc-new-field-name", "mc-new-field-type", "mc-photo-upload"]);
+                mcPanel.querySelectorAll('input[id^="mc-"], textarea[id^="mc-"]').forEach(el => {
+                    if (ohitettavat.has(el.id) || el.type === "file") return;
+                    const avain = el.id.slice(3);
+                    uusiKonekortti[avain] = el.value;
+                });
+
+                if (nykyisetKuvat.length > 0) {
+                    uusiKonekortti.photos = nykyisetKuvat;
+                }
+                a.machineCard = uusiKonekortti;
+            }
+
+            // Suljetaan konekortti ennen alkuperäistä saveChanges-kutsua, jottei peruskoodi
+            // ylikirjoita a.machineCard-objektia ja hävitä lisättyjä varaosakenttiä tai kuvia
+            window.closeMachineCard();
+        }
+
+        if (typeof prevSaveChanges === "function") {
+            await prevSaveChanges();
+        }
+    };
+
+    // Suoritetaan eristys myös heti käynnistyksessä, jos asiakkaat on jo ladattu muistiin
+    eristaKaikkienKonekortit();
+})();
+</script>
+<!-- ===================================================================== -->
+<!-- LISÄOSA: TALLENNA MUUTOKSET -PAINIKKEEN KORJAUS (ASIAKAS & KONEKORTTI) -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    let varmistettuIndex = null;
+    let varmistettuClientId = null;
+
+    // 1. Pidetään aina tarkka kirja siitä, minkä asiakkaan kortti on parhaillaan auki
+    const edellinenOpenPanel = window.openPanel;
+    window.openPanel = function(index) {
+        varmistettuIndex = index;
+        if (Array.isArray(asiakkaat) && asiakkaat[index]) {
+            varmistettuClientId = String(asiakkaat[index].id || "");
+        }
+        if (typeof edellinenOpenPanel === "function") {
+            edellinenOpenPanel(index);
+        }
+        // Palautetaan currentIndex varmasti oikeaksi mahdollisten sulkukutsujen jälkeen
+        currentIndex = index;
+    };
+
+    // 2. Apufunktio: Selvittää avoimen asiakkaan luotettavasti kolmella eri tavalla
+    function selvitaAktiivinenAsiakasIndex() {
+        if (typeof currentIndex === "number" && asiakkaat[currentIndex]) {
+            return currentIndex;
+        }
+        if (varmistettuClientId && Array.isArray(asiakkaat)) {
+            const idIdx = asiakkaat.findIndex(c => String(c.id) === varmistettuClientId);
+            if (idIdx !== -1) return idIdx;
+        }
+        if (typeof varmistettuIndex === "number" && asiakkaat[varmistettuIndex]) {
+            return varmistettuIndex;
+        }
+        // Viimeinen varmistus: haetaan avoimen kortin otsikossa ja osoitteessa näkyvän asiakkaan perusteella
+        const nimiEl = document.getElementById('disp-name');
+        const osoiteEl = document.getElementById('disp-address');
+        if (nimiEl && Array.isArray(asiakkaat)) {
+            const nimi = nimiEl.innerText.trim();
+            const osoite = osoiteEl ? osoiteEl.innerText.trim() : "";
+            const matchIdx = asiakkaat.findIndex(c => c.name === nimi && (!osoite || c.address === osoite));
+            if (matchIdx !== -1) return matchIdx;
+        }
+        return null;
+    }
+
+    // 3. Puhdas, suora ja toimintavarma tallennusfunktio (korvaa ketjuuntuneet vanhat funktiot)
+    window.saveChanges = async function() {
+        const idx = selvitaAktiivinenAsiakasIndex();
+        if (idx === null || !asiakkaat[idx]) {
+            showSyncStatus("❌ Virhe: Asiakasta ei tunnistettu, avaa kortti uudelleen", true);
+            return;
+        }
+
+        currentIndex = idx;
+        const a = asiakkaat[idx];
+
+        // --- A) TALLENNETAAN ASIAKASKORTIN TIEDOT (jos asiakaskortti on auki) ---
+        const infoPanel = document.getElementById('info-panel');
+        if (infoPanel && infoPanel.classList.contains('active')) {
+            const notesEl = document.getElementById('edit-notes');
+            const intervalEl = document.getElementById('edit-interval');
+            const groupEl = document.getElementById('edit-group');
+            const dairyEl = document.getElementById('edit-dairy');
+            const shopEl = document.getElementById('edit-shop-ketju');
+            const dynSubEl = document.getElementById('edit-dynamic-sub');
+            const monCheckEl = document.getElementById('edit-monitoring');
+            const monDateEl = document.getElementById('edit-monitoring-date');
+            const srvDateEl = document.getElementById('edit-service-date');
+
+            if (notesEl) a.notes = notesEl.value;
+            if (intervalEl) a.interval = intervalEl.value;
+            if (groupEl) a.group = groupEl.value;
+
+            a.dairy = (a.group === "Tilasäiliö" && dairyEl) ? dairyEl.value : "-";
+            a.shopKetju = (a.group === "Kauppa" && shopEl) ? shopEl.value : "-";
+
+            if (Array.isArray(groupsConfig)) {
+                const gConfig = groupsConfig.find(g => g.id === a.group);
+                if (gConfig && !gConfig.legacyField && gConfig.subLabel && dynSubEl) {
+                    if (!a.customSubValues) a.customSubValues = {};
+                    a.customSubValues[gConfig.id] = dynSubEl.value;
+                }
+            }
+
+            const isMon = monCheckEl ? monCheckEl.checked : false;
+            a.monitoring = isMon;
+            a.monitoringDate = isMon ? ((monDateEl && monDateEl.value) ? monDateEl.value : "-") : "-";
+
+            const srvDate = srvDateEl ? srvDateEl.value : "";
+            if (srvDate) {
+                a.lastService = srvDate;
+                a.isServiced = true;
+            } else {
+                a.lastService = "-";
+                a.isServiced = false;
+            }
+        }
+
+        // --- B) TALLENNETAAN KONEKORTIN TIEDOT (vain jos konekortti on auki ja kuuluu tälle asiakkaalle) ---
+        const mcPanel = document.getElementById('machine-card-panel');
+        if (mcPanel && mcPanel.classList.contains('active')) {
+            const ownerId = mcPanel.dataset.ownerId;
+            if (!ownerId || ownerId === String(a.id)) {
+                if (!a.machineCard || typeof a.machineCard !== "object") {
+                    a.machineCard = {};
+                }
+                // Otetaan talteen mahdolliset HD-valokuvat ennen tekstikenttien päivitystä
+                const vanhatKuvat = Array.isArray(a.machineCard.photos) ? [...a.machineCard.photos] : [];
+                const uusiKonekortti = {};
+                const ohitettavat = new Set(["mc-new-field-name", "mc-new-field-type", "mc-photo-upload"]);
+
+                mcPanel.querySelectorAll('input[id^="mc-"], textarea[id^="mc-"]').forEach(el => {
+                    if (ohitettavat.has(el.id) || el.type === "file") return;
+                    const kenttaAvain = el.id.slice(3);
+                    uusiKonekortti[kenttaAvain] = el.value;
+                });
+
+                if (vanhatKuvat.length > 0) {
+                    uusiKonekortti.photos = vanhatKuvat;
+                }
+                a.machineCard = uusiKonekortti;
+            }
+        }
+
+        // --- C) TALLENNETAAN PAIKALLISMUISTIIN TURVALLISESTI (ei kaadu, vaikka kuvat täyttäisivät selaimen välimuistin) ---
+        try {
+            localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+        } catch (storageErr) {
+            console.warn("Selaimen välimuisti täynnä (esim. isot kuvat), jatketaan suoraan pilvitallennukseen.");
+        }
+
+        // --- D) PÄIVITETÄÄN KARTTA, SULJETAAN PANEELIT JA LÄHETETÄÄN PILVEEN ---
+        if (typeof renderMarkers === "function") renderMarkers();
+        if (typeof window.closeMachineCard === "function") window.closeMachineCard();
+        if (typeof window.closePanel === "function") window.closePanel();
+
+        varmistettuIndex = null;
+        varmistettuClientId = null;
+
+        if (typeof window.saveSingleClientToCloud === "function") {
+            await window.saveSingleClientToCloud(a);
+        }
+    };
+
+    // Varmistetaan vielä, että asiakaskortin Tallenna muutokset -nappi osoittaa suoraan uuteen funktioon
+    const saveBtn = document.getElementById('btn-save-changes');
+    if (saveBtn) {
+        saveBtn.onclick = function(e) {
+            e.preventDefault();
+            window.saveChanges();
+        };
+    }
+})();
+</script>
+<!-- ===================================================================== -->
+<!-- LISÄOSA: VERSIONUMERO V.5.20 & TESTI-BANNERIN POISTO                  -->
+<!-- ===================================================================== -->
+<style>
+    /* Piilotetaan yläpalkin keltainen TESTI-banneri heti sivun latautuessa */
+    .nav-badge {
+        display: none !important;
+    }
+</style>
+
+<script>
+(function() {
+    // 1. Päivitetään selaimen välilehden otsikko
+    document.title = "SFT Asiakaskartta Pro • V.5.20";
+
+    // 2. Poistetaan TESTI-banneri DOM-puusta kokonaan
+    document.querySelectorAll('.nav-badge').forEach(el => el.remove());
+
+    // 3. Päivitetään Työkalut-valikon alareunan versioteksti
+    document.querySelectorAll('.version-text').forEach(el => {
+        el.innerText = "SFT Asiakaskartta V.5.20 • Suojattu yhteys";
+    });
 })();
 </script>
 </body>
