@@ -4109,5 +4109,544 @@
     });
 })();
 </script>
+    <!-- ===================================================================== -->
+<!-- LISÄOSA: HUOLLON JA KÄYTÖNVALVONNAN SUORITUSNAPPIEN KORJAUS           -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    let lukittuAsiakasIdx = null;
+    let lukittuAsiakasId = null;
+    let valittuToiminto = ""; // "huolto" tai "kv"
+    let valittuPvm = "";
+
+    // 1. Suomen paikallinen tämänpäiväinen päivämäärä muodossa VVVV-KK-PP
+    function haeTamanPaivanISO() {
+        const nyt = new Date();
+        const v = nyt.getFullYear();
+        const k = String(nyt.getMonth() + 1).padStart(2, '0');
+        const p = String(nyt.getDate()).padStart(2, '0');
+        return `${v}-${k}-${p}`;
+    }
+
+    // 2. Selvittää luotettavasti, kenen asiakkaan tietosivu on auki
+    function haeAvoinAsiakasIndex() {
+        if (lukittuAsiakasId && Array.isArray(asiakkaat)) {
+            const idxById = asiakkaat.findIndex(c => String(c.id) === String(lukittuAsiakasId));
+            if (idxById !== -1) return idxById;
+        }
+        if (typeof currentIndex === "number" && asiakkaat[currentIndex]) {
+            return currentIndex;
+        }
+        if (typeof lukittuAsiakasIdx === "number" && asiakkaat[lukittuAsiakasIdx]) {
+            return lukittuAsiakasIdx;
+        }
+        const nimiEl = document.getElementById('disp-name');
+        const osoiteEl = document.getElementById('disp-address');
+        if (nimiEl && Array.isArray(asiakkaat)) {
+            const nimi = nimiEl.innerText.trim();
+            const osoite = osoiteEl ? osoiteEl.innerText.trim() : "";
+            const matchIdx = asiakkaat.findIndex(c => c.name === nimi && (!osoite || c.address === osoite));
+            if (matchIdx !== -1) return matchIdx;
+        }
+        return null;
+    }
+
+    // 3. Päivittää Huolto- ja Käytönvalvonta-nappien näkyvyyden asiakaskortilla
+    function paivitaSuoritusNappienNakyvyys() {
+        const canEdit = userPerms ? Boolean(userPerms.canEdit) : true;
+        const filterEl = document.getElementById('group-filter');
+        const filterVal = filterEl ? filterEl.value : "Kaikki";
+        const monCheck = document.getElementById('edit-monitoring');
+        const groupSel = document.getElementById('edit-group');
+
+        const btnService = document.getElementById('btn-mark-service');
+        const btnKv = document.getElementById('btn-mark-kv');
+
+        if (!canEdit) {
+            if (btnService) btnService.style.display = 'none';
+            if (btnKv) btnKv.style.display = 'none';
+            return;
+        }
+
+        const onkoKvAsiakas = (monCheck && monCheck.checked) ||
+                              (groupSel && groupSel.value === "Käytönvalvonta") ||
+                              filterVal === "Käytönvalvonta";
+
+        // Huoltonappi näkyy aina muulloin paitsi pelkässä Käytönvalvonta-suodattimessa
+        if (btnService) {
+            btnService.style.display = (filterVal === "Käytönvalvonta") ? 'none' : 'block';
+        }
+        // Käytönvalvontanappi näkyy Käytönvalvonta-suodattimessa SEKÄ aina kun asiakkaalla on käytönvalvonta päällä
+        if (btnKv) {
+            btnKv.style.display = onkoKvAsiakas ? 'block' : 'none';
+        }
+    }
+
+    // Koukataan openPanel ja Käytönvalvonta-ruksi pitämään napit ja asiakas-ID ajan tasalla
+    const edellinenOpenPanel = window.openPanel;
+    window.openPanel = function(index) {
+        lukittuAsiakasIdx = index;
+        if (Array.isArray(asiakkaat) && asiakkaat[index]) {
+            lukittuAsiakasId = String(asiakkaat[index].id || "");
+        }
+        if (typeof edellinenOpenPanel === "function") {
+            edellinenOpenPanel(index);
+        }
+        currentIndex = index;
+        paivitaSuoritusNappienNakyvyys();
+    };
+
+    const edellinenToggleMon = window.toggleMonitoringSection;
+    window.toggleMonitoringSection = function() {
+        if (typeof edellinenToggleMon === "function") {
+            edellinenToggleMon();
+        }
+        paivitaSuoritusNappienNakyvyys();
+    };
+
+    const editGroupEl = document.getElementById('edit-group');
+    if (editGroupEl) {
+        editGroupEl.addEventListener('change', paivitaSuoritusNappienNakyvyys);
+    }
+
+    // 4. Avaa suorittajan valintaikkunan ja lukitsee oikean päivämäärän & asiakkaan
+    function aloitaSuorituksenKirjaus(tyyppi, pvm, otsikko, vari) {
+        const idx = haeAvoinAsiakasIndex();
+        if (idx === null || !asiakkaat[idx]) {
+            showSyncStatus("❌ Asiakasta ei tunnistettu, avaa kortti uudelleen", true);
+            return;
+        }
+        lukittuAsiakasIdx = idx;
+        lukittuAsiakasId = String(asiakkaat[idx].id || "");
+        currentIndex = idx;
+        valittuToiminto = tyyppi;
+        valittuPvm = pvm || haeTamanPaivanISO();
+
+        if (tyyppi === "kv") {
+            const monCheck = document.getElementById('edit-monitoring');
+            const monDate = document.getElementById('edit-monitoring-date');
+            const monSec = document.getElementById('monitoring-date-section');
+            if (monCheck) monCheck.checked = true;
+            if (monSec) monSec.style.display = 'block';
+            if (monDate) monDate.value = valittuPvm;
+        } else {
+            const srvDate = document.getElementById('edit-service-date');
+            if (srvDate) srvDate.value = valittuPvm;
+        }
+
+        if (typeof openTechModal === "function") {
+            openTechModal(otsikko, vari);
+        }
+    }
+
+    // 5. Kytketään napit ja päivämääräkentät uuteen logiikkaan
+    const btnMarkService = document.getElementById('btn-mark-service');
+    if (btnMarkService) {
+        btnMarkService.onclick = function(e) {
+            e.preventDefault();
+            const tanaan = haeTamanPaivanISO();
+            aloitaSuorituksenKirjaus("huolto", tanaan, "Huollon suorittaja", "var(--success)");
+        };
+    }
+
+    const btnMarkKv = document.getElementById('btn-mark-kv');
+    if (btnMarkKv) {
+        btnMarkKv.onclick = function(e) {
+            e.preventDefault();
+            const tanaan = haeTamanPaivanISO();
+            aloitaSuorituksenKirjaus("kv", tanaan, "Käytönvalvonnan suorittaja", "var(--purple)");
+        };
+    }
+
+    const srvDateInput = document.getElementById('edit-service-date');
+    if (srvDateInput) {
+        srvDateInput.onchange = function() {
+            if (this.value) {
+                aloitaSuorituksenKirjaus("huolto", this.value, "Huollon suorittaja (kalenteri)", "var(--success)");
+            }
+        };
+    }
+
+    const monDateInput = document.getElementById('edit-monitoring-date');
+    if (monDateInput) {
+        monDateInput.onchange = function() {
+            if (this.value) {
+                aloitaSuorituksenKirjaus("kv", this.value, "Käytönvalvonnan suorittaja (kalenteri)", "var(--purple)");
+            }
+        };
+    }
+
+    // 6. Korvataan confirmTech: päivittää tietosivun, nastan värin, historian ja tallentaa pilveen
+    window.confirmTech = async function(techName) {
+        const suorittaja = String(techName || "").trim();
+        if (!suorittaja) return alert("Kirjoita tai valitse suorittajan nimi!");
+
+        const idx = haeAvoinAsiakasIndex();
+        if (idx === null || !asiakkaat[idx]) {
+            document.getElementById('pro-name-modal').style.display = 'none';
+            showSyncStatus("❌ Virhe: Asiakasta ei löytynyt", true);
+            return;
+        }
+
+        currentIndex = idx;
+        const a = asiakkaat[idx];
+        const pvm = parsiPvmISO(valittuPvm) || haeTamanPaivanISO();
+
+        // Tallennetaan uusi suorittaja nimimuistiin, jos ei vielä ole
+        if (typeof techNames !== "undefined" && Array.isArray(techNames) && !techNames.includes(suorittaja)) {
+            techNames.push(suorittaja);
+            techNames.sort();
+            try { localStorage.setItem(STORAGE_KEY_TECHS, JSON.stringify(techNames)); } catch (e) {}
+        }
+
+        if (!Array.isArray(a.huoltoLoki)) {
+            a.huoltoLoki = [];
+        }
+
+        if (valittuToiminto === "kv") {
+            // --- KÄYTÖNVALVONNAN PÄIVITYS ---
+            a.monitoring = true;
+            a.monitoringDate = pvm;
+
+            const monCheck = document.getElementById('edit-monitoring');
+            const monDate = document.getElementById('edit-monitoring-date');
+            const monSec = document.getElementById('monitoring-date-section');
+            if (monCheck) monCheck.checked = true;
+            if (monSec) monSec.style.display = 'block';
+            if (monDate) monDate.value = pvm;
+
+            a.huoltoLoki.unshift({
+                pvm: pvm,
+                muistiinpano: "Käytönvalvonta - Suorittaja: " + suorittaja,
+                id: Date.now()
+            });
+        } else {
+            // --- MÄÄRÄAIKAISHUOLLON PÄIVITYS ---
+            a.lastService = pvm;
+            a.isServiced = true;
+
+            const srvDate = document.getElementById('edit-service-date');
+            if (srvDate) srvDate.value = pvm;
+
+            // Pidetään myös huoltoväli synkronoituna kortin valinnan kanssa
+            const intervalEl = document.getElementById('edit-interval');
+            if (intervalEl && intervalEl.value) {
+                a.interval = intervalEl.value;
+            }
+
+            a.huoltoLoki.unshift({
+                pvm: pvm,
+                muistiinpano: "Määräaikaishuolto - Suorittaja: " + suorittaja,
+                id: Date.now()
+            });
+        }
+
+        // Suljetaan suorittajan valintaikkuna
+        const modal = document.getElementById('pro-name-modal');
+        if (modal) modal.style.display = 'none';
+
+        // Päivitetään paikallismuisti turvallisesti
+        try {
+            localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+        } catch (storageErr) {}
+
+        // Päivitetään heti karttanastan väri + alareunan tilastopillerit
+        if (typeof renderMarkers === "function") {
+            renderMarkers();
+        }
+
+        // Päivitetään avoinna olevan asiakaskortin huoltohistoria ja päivämääräkentät
+        const tuoreinHuolto = haeTuoreinPvm(a, false);
+        const tuoreinKv = haeTuoreinPvm(a, true);
+        if (document.getElementById('edit-service-date') && tuoreinHuolto) {
+            document.getElementById('edit-service-date').value = tuoreinHuolto;
+        }
+        if (document.getElementById('edit-monitoring-date') && tuoreinKv) {
+            document.getElementById('edit-monitoring-date').value = tuoreinKv;
+        }
+        if (typeof renderHistory === "function") {
+            renderHistory(idx);
+        }
+        paivitaSuoritusNappienNakyvyys();
+
+        // Tallennetaan muutos välittömästi pilveen
+        if (typeof window.saveSingleClientToCloud === "function") {
+            await window.saveSingleClientToCloud(a);
+        }
+    };
+})();
+</script>
+<!-- ===================================================================== -->
+<!-- LISÄOSA: TUOTANTOPALVELIN (API_URL) & HUOLTO-/KV-NAPPIEN VARMISTUS    -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+    // 1. Uusi tuotantopalvelimen osoite
+    const TUOTANTO_API_URL = "https://script.google.com/macros/s/AKfycbwa4OzBYTUT6uFDsa4dy8aBKJsjeYMZ7oR8WZyMBDBYHHwhgt6OYJVclhVpabIg4fj-PA/exec";
+    const VANHA_TESTI_URL = "https://script.google.com/macros/s/AKfycbzfPv7VDP_PFDPUOHaZ0IN8XclVtZjuhFS0NpJDGdqLewNlLIIXRz8kKB7sT4RJ8isuEw/exec";
+    const ACTIVE_API_FLAG = "sft_v5_active_api_url";
+
+    // Käännetään selaimen fetch-kutsut vanhasta testipalvelimesta uuteen tuotantopalvelimeen
+    const alkuperainenFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+        if (typeof input === "string" && input === VANHA_TESTI_URL) {
+            input = TUOTANTO_API_URL;
+        } else if (input && typeof input === "object" && input.url === VANHA_TESTI_URL) {
+            input = new Request(TUOTANTO_API_URL, input);
+        }
+        return alkuperainenFetch(input, init);
+    };
+
+    // Korvataan myös apiCall käyttämään suoraan uutta tuotantopalvelinta
+    window.apiCall = async function(payload) {
+        const res = await alkuperainenFetch(TUOTANTO_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === "error" && data.message && data.message.includes("Istunto")) {
+            alert("Istunto on vanhentunut. Kirjaudu sisään uudelleen.");
+            logout(true);
+            throw new Error("Session expired");
+        }
+        return data;
+    };
+
+    // Jos selaimessa on vanhan testipalvelimen istuntoavain, nollataan se kerran automaattisesti
+    if (sessionStorage.getItem(ACTIVE_API_FLAG) !== TUOTANTO_API_URL) {
+        sessionStorage.setItem(ACTIVE_API_FLAG, TUOTANTO_API_URL);
+        if (sessionStorage.getItem(STORAGE_KEY_TOKEN)) {
+            sessionStorage.removeItem(STORAGE_KEY_TOKEN);
+            sessionStorage.removeItem(STORAGE_KEY_PERMS);
+            sessionStorage.removeItem(STORAGE_KEY_USER);
+            localStorage.removeItem(STORAGE_KEY_CLIENTS);
+            location.reload();
+            return;
+        }
+    }
+
+    // 2. Varmistetaan Huolto- ja Käytönvalvonta-suoritusnappien toiminta (tietosivu, nastan väri & historia)
+    let lukittuIdx = null;
+    let lukittuId = null;
+    let kirjausTyyppi = ""; // "huolto" tai "kv"
+    let kirjausPvm = "";
+
+    function tamanPaivanSuomiISO() {
+        const nyt = new Date();
+        return `${nyt.getFullYear()}-${String(nyt.getMonth() + 1).padStart(2, '0')}-${String(nyt.getDate()).padStart(2, '0')}`;
+    }
+
+    function etsiAktiivinenIndex() {
+        if (lukittuId && Array.isArray(asiakkaat)) {
+            const i = asiakkaat.findIndex(c => String(c.id) === String(lukittuId));
+            if (i !== -1) return i;
+        }
+        if (typeof currentIndex === "number" && asiakkaat[currentIndex]) return currentIndex;
+        if (typeof lukittuIdx === "number" && asiakkaat[lukittuIdx]) return lukittuIdx;
+
+        const nimiEl = document.getElementById('disp-name');
+        const osoiteEl = document.getElementById('disp-address');
+        if (nimiEl && Array.isArray(asiakkaat)) {
+            const n = nimiEl.innerText.trim();
+            const o = osoiteEl ? osoiteEl.innerText.trim() : "";
+            const m = asiakkaat.findIndex(c => c.name === n && (!o || c.address === o));
+            if (m !== -1) return m;
+        }
+        return null;
+    }
+
+    function paivitaSuoritusNapit() {
+        const canEdit = userPerms ? Boolean(userPerms.canEdit) : true;
+        const filterVal = (document.getElementById('group-filter') || {}).value || "Kaikki";
+        const monCheck = document.getElementById('edit-monitoring');
+        const groupSel = document.getElementById('edit-group');
+        const btnSrv = document.getElementById('btn-mark-service');
+        const btnKv = document.getElementById('btn-mark-kv');
+
+        if (!canEdit) {
+            if (btnSrv) btnSrv.style.display = 'none';
+            if (btnKv) btnKv.style.display = 'none';
+            return;
+        }
+
+        const kvPaalla = (monCheck && monCheck.checked) ||
+                         (groupSel && groupSel.value === "Käytönvalvonta") ||
+                         filterVal === "Käytönvalvonta";
+
+        if (btnSrv) btnSrv.style.display = (filterVal === "Käytönvalvonta") ? 'none' : 'block';
+        if (btnKv) btnKv.style.display = kvPaalla ? 'block' : 'none';
+    }
+
+    // Tarkistetaan nastan väri ISO-päivämääristä luotettavasti sekä huollolle että käytönvalvonnalle
+    window.getMarkerColor = function(a) {
+        const currentFilter = (document.getElementById('group-filter') || {}).value || "Kaikki";
+        const tarkistaKV = (currentFilter === "Käytönvalvonta");
+        const tuoreinISO = haeTuoreinPvm(a, tarkistaKV);
+
+        if (!tuoreinISO) return 'blue';
+        const osat = tuoreinISO.split('-');
+        const tuorein = new Date(parseInt(osat[0], 10), parseInt(osat[1], 10) - 1, parseInt(osat[2], 10));
+        if (isNaN(tuorein.getTime())) return 'blue';
+
+        const nyt = new Date();
+        const tanaan = new Date(nyt.getFullYear(), nyt.getMonth(), nyt.getDate());
+        const interval = tarkistaKV ? 6 : parseInt(a.interval || 12, 10);
+
+        const seuraava = new Date(tuorein);
+        seuraava.setMonth(seuraava.getMonth() + interval);
+
+        const varoitus = new Date(seuraava);
+        varoitus.setMonth(varoitus.getMonth() - 2);
+
+        if (tanaan >= seuraava) return 'red';
+        if (tanaan >= varoitus) return 'yellow';
+        return 'green';
+    };
+
+    const aiempiOpenPanel = window.openPanel;
+    window.openPanel = function(index) {
+        lukittuIdx = index;
+        if (Array.isArray(asiakkaat) && asiakkaat[index]) {
+            lukittuId = String(asiakkaat[index].id || "");
+        }
+        if (typeof aiempiOpenPanel === "function") aiempiOpenPanel(index);
+        currentIndex = index;
+        paivitaSuoritusNapit();
+    };
+
+    const aiempiToggleMon = window.toggleMonitoringSection;
+    window.toggleMonitoringSection = function() {
+        if (typeof aiempiToggleMon === "function") aiempiToggleMon();
+        paivitaSuoritusNapit();
+    };
+
+    const grpEl = document.getElementById('edit-group');
+    if (grpEl) grpEl.addEventListener('change', paivitaSuoritusNapit);
+
+    function kaynnistaSuorittajaKysely(tyyppi, pvm, otsikko, vari) {
+        const idx = etsiAktiivinenIndex();
+        if (idx === null || !asiakkaat[idx]) {
+            showSyncStatus("❌ Asiakasta ei tunnistettu, avaa kortti uudelleen", true);
+            return;
+        }
+        lukittuIdx = idx;
+        lukittuId = String(asiakkaat[idx].id || "");
+        currentIndex = idx;
+        kirjausTyyppi = tyyppi;
+        kirjausPvm = pvm || tamanPaivanSuomiISO();
+
+        if (tyyppi === "kv") {
+            const mc = document.getElementById('edit-monitoring');
+            const md = document.getElementById('edit-monitoring-date');
+            const ms = document.getElementById('monitoring-date-section');
+            if (mc) mc.checked = true;
+            if (ms) ms.style.display = 'block';
+            if (md) md.value = kirjausPvm;
+        } else {
+            const sd = document.getElementById('edit-service-date');
+            if (sd) sd.value = kirjausPvm;
+        }
+
+        if (typeof openTechModal === "function") openTechModal(otsikko, vari);
+    }
+
+    const btnService = document.getElementById('btn-mark-service');
+    if (btnService) {
+        btnService.onclick = function(e) {
+            e.preventDefault();
+            kaynnistaSuorittajaKysely("huolto", tamanPaivanSuomiISO(), "Huollon suorittaja", "var(--success)");
+        };
+    }
+
+    const btnKv = document.getElementById('btn-mark-kv');
+    if (btnKv) {
+        btnKv.onclick = function(e) {
+            e.preventDefault();
+            kaynnistaSuorittajaKysely("kv", tamanPaivanSuomiISO(), "Käytönvalvonnan suorittaja", "var(--purple)");
+        };
+    }
+
+    const srvInp = document.getElementById('edit-service-date');
+    if (srvInp) {
+        srvInp.onchange = function() {
+            if (this.value) kaynnistaSuorittajaKysely("huolto", this.value, "Huollon suorittaja (kalenteri)", "var(--success)");
+        };
+    }
+
+    const monInp = document.getElementById('edit-monitoring-date');
+    if (monInp) {
+        monInp.onchange = function() {
+            if (this.value) kaynnistaSuorittajaKysely("kv", this.value, "Käytönvalvonnan suorittaja (kalenteri)", "var(--purple)");
+        };
+    }
+
+    window.confirmTech = async function(techName) {
+        const nimi = String(techName || "").trim();
+        if (!nimi) return alert("Kirjoita tai valitse suorittajan nimi!");
+
+        const idx = etsiAktiivinenIndex();
+        if (idx === null || !asiakkaat[idx]) {
+            document.getElementById('pro-name-modal').style.display = 'none';
+            showSyncStatus("❌ Virhe: Asiakasta ei löytynyt", true);
+            return;
+        }
+
+        currentIndex = idx;
+        const a = asiakkaat[idx];
+        const pvm = parsiPvmISO(kirjausPvm) || tamanPaivanSuomiISO();
+
+        if (typeof techNames !== "undefined" && Array.isArray(techNames) && !techNames.includes(nimi)) {
+            techNames.push(nimi);
+            techNames.sort();
+            try { localStorage.setItem(STORAGE_KEY_TECHS, JSON.stringify(techNames)); } catch (e) {}
+        }
+
+        if (!Array.isArray(a.huoltoLoki)) a.huoltoLoki = [];
+
+        if (kirjausTyyppi === "kv") {
+            a.monitoring = true;
+            a.monitoringDate = pvm;
+            const mc = document.getElementById('edit-monitoring');
+            const md = document.getElementById('edit-monitoring-date');
+            const ms = document.getElementById('monitoring-date-section');
+            if (mc) mc.checked = true;
+            if (ms) ms.style.display = 'block';
+            if (md) md.value = pvm;
+
+            a.huoltoLoki.unshift({
+                pvm: pvm,
+                muistiinpano: "Käytönvalvonta - Suorittaja: " + nimi,
+                id: Date.now()
+            });
+        } else {
+            a.lastService = pvm;
+            a.isServiced = true;
+            const sd = document.getElementById('edit-service-date');
+            if (sd) sd.value = pvm;
+            const intEl = document.getElementById('edit-interval');
+            if (intEl && intEl.value) a.interval = intEl.value;
+
+            a.huoltoLoki.unshift({
+                pvm: pvm,
+                muistiinpano: "Määräaikaishuolto - Suorittaja: " + nimi,
+                id: Date.now()
+            });
+        }
+
+        document.getElementById('pro-name-modal').style.display = 'none';
+
+        try { localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat)); } catch (e) {}
+
+        if (typeof renderMarkers === "function") renderMarkers();
+        if (typeof renderHistory === "function") renderHistory(idx);
+        paivitaSuoritusNapit();
+
+        if (typeof window.saveSingleClientToCloud === "function") {
+            await window.saveSingleClientToCloud(a);
+        }
+    };
+})();
+</script>
 </body>
 </html>
