@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SFT Asiakaskartta Pro • v.5.10</title>
+    <title>SFT Asiakaskartta Pro • V.5.20</title>
     
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -89,14 +89,7 @@
         }
 
         .nav-badge {
-            background: rgba(245, 158, 11, 0.2);
-            color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            font-size: 10.5px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 999px;
-            letter-spacing: 0.4px;
+            display: none !important;
         }
 
         .nav-filters {
@@ -350,8 +343,8 @@
         .refresh-icon { cursor: pointer; font-size: 13px; opacity: 0.8; }
         .refresh-icon:hover { opacity: 1; }
 
-        /* Kelluva sivukortti (Asiakaskortti & Konekortti) */
-        #info-panel, #machine-card-panel {
+        /* Kelluva sivukortti (Asiakaskortti) */
+        #info-panel {
             position: fixed;
             right: -460px;
             top: 74px;
@@ -371,7 +364,7 @@
             overflow-y: auto;
         }
 
-        #info-panel.active, #machine-card-panel.active { right: 16px; }
+        #info-panel.active { right: 16px; }
 
         .panel-header {
             display: flex;
@@ -433,8 +426,7 @@
             overflow-wrap: break-word;
         }
 
-        #info-panel select, #info-panel textarea, #info-panel input[type="date"],
-        #machine-card-panel input, #machine-card-panel textarea {
+        #info-panel select, #info-panel textarea, #info-panel input[type="date"] {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid #cbd5e1;
@@ -448,8 +440,7 @@
             flex-shrink: 0;
         }
 
-        #info-panel select:focus, #info-panel textarea:focus, #info-panel input[type="date"]:focus,
-        #machine-card-panel input:focus, #machine-card-panel textarea:focus {
+        #info-panel select:focus, #info-panel textarea:focus, #info-panel input[type="date"]:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px var(--primary-soft);
         }
@@ -495,21 +486,6 @@
             cursor: pointer;
             margin-top: 14px;
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
-            flex-shrink: 0;
-        }
-
-        .machine-btn {
-            width: 100%;
-            background: #fffbeb;
-            color: #92400e;
-            border: 1px solid #fde68a;
-            padding: 11px;
-            border-radius: 12px;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 12px;
-            display: none;
             flex-shrink: 0;
         }
 
@@ -840,7 +816,7 @@
                 min-height: 44px;
             }
 
-            #info-panel, #machine-card-panel {
+            #info-panel {
                 top: 0;
                 bottom: 0;
                 width: 100vw;
@@ -849,7 +825,7 @@
                 padding: 18px 16px 56px 16px;
             }
 
-            #info-panel.active, #machine-card-panel.active { right: 0; }
+            #info-panel.active { right: 0; }
 
             #stat-counter {
                 bottom: 12px;
@@ -896,7 +872,6 @@
         <div class="nav-brand">
             <div style="display:flex; align-items:center; gap:10px;">
                 <img class="nav-logo" src="https://sft.fi/wp-content/uploads/2025/04/SFT-Fintekniikka-logo-Habeo-retina.png" alt="SFT Logo">
-                <span class="nav-badge">TESTI v.5.10</span>
             </div>
             <button id="mobile-controls-toggle" type="button">
                 <span id="mobile-toggle-label">Suodattimet</span>
@@ -938,7 +913,7 @@
             <button onclick="openUserMgmt()" id="btn-user-mgmt" class="btn btn-user-mgmt" style="display:none;">👥 Käyttäjähallinta</button>
             <button onclick="openGroupMgmt()" id="btn-group-mgmt" class="btn btn-group-mgmt" style="display:none;">🗂️ Ryhmät &amp; tarkenteet</button>
             <button onclick="logout(true)" class="btn btn-logout">🚪 Kirjaudu ulos</button>
-            <div class="version-text">SFT Asiakaskartta v.5.10 • Suojattu yhteys</div>
+            <div class="version-text">SFT Asiakaskartta V.5.50 • Suojattu yhteys</div>
         </div>
     </header>
 
@@ -1062,8 +1037,6 @@
             <div id="disp-address" class="info-value">-</div>
             <button class="edit-addr-btn" id="btn-edit-address" onclick="updateCustomerAddress()">📍 Muokkaa osoitetta</button>
         </div>
-        
-        <button id="btn-machine-card" class="machine-btn" onclick="openMachineCard()">📋 Avaa konekortti</button>
 
         <div class="checkbox-container" id="kv-checkbox-container">
             <input type="checkbox" id="edit-monitoring" onchange="toggleMonitoringSection()">
@@ -1122,48 +1095,12 @@
         <button class="delete-btn" id="btn-delete-customer" onclick="deleteSingleCustomer()">🗑️ Poista asiakas</button>
     </div>
 
-    <!-- KELLUVA KONEKORTTI -->
-    <div id="machine-card-panel">
-        <div class="panel-header">
-            <h2 style="color: #b45309; margin: 0; font-size: 20px;">📋 Konekortti</h2>
-            <button class="close-btn" onclick="closeMachineCard()">&times;</button>
-        </div>
-        <div id="mc-cust-name" style="font-weight: 600; color: var(--primary); margin-top: 8px; margin-bottom: 6px; word-break: break-word;">-</div>
-        
-        <div class="info-label">Merkki</div><input type="text" id="mc-merkki">
-        <div class="info-label">Malli</div><input type="text" id="mc-malli">
-        <div class="info-label">Asennusvuosi</div><input type="text" id="mc-vuosi">
-        <div class="info-label">Pesuri</div><input type="text" id="mc-pesuri">
-        <div class="info-label">Kompressori</div><input type="text" id="mc-kompressori">
-        <div class="info-label">Kylmäaine</div><input type="text" id="mc-kylmaaine">
-        <div class="info-label">Kylmäaine määrä</div><input type="text" id="mc-maara">
-        <div class="info-label">Sekoitinmoottori</div><input type="text" id="mc-sekoitin">
-        <div class="info-label">Pesurin pumppu</div><input type="text" id="mc-pesupumppu">
-        <div class="info-label">Tyhjennysventtiili</div><input type="text" id="mc-tyhjennys">
-        <div class="info-label">Pesuainepumppu</div><input type="text" id="mc-aine">
-        <div class="info-label">Vesiventtiili</div><input type="text" id="mc-vesiv">
-        <div class="info-label">Lämpötila-anturi(t)</div><input type="text" id="mc-anturi">
-        <div class="info-label">Lauhdutinpuhallin</div><input type="text" id="mc-lauhdpuhallin">
-        <div class="info-label">Lauhdutin puhallin ohjaus</div><input type="text" id="mc-lauhdohjaus">
-        <div class="info-label">Magneettiventtiili</div><input type="text" id="mc-magneettiv">
-        <div class="info-label">Kuivain</div><input type="text" id="mc-kuivain">
-        <div class="info-label">Alijäähdytys venttiili</div><input type="text" id="mc-alijaahdv">
-        <div class="info-label">Paisuntaventtiili ja suutin</div><input type="text" id="mc-paisuntav">
-        <div class="info-label">Öljy</div><input type="text" id="mc-oljy">
-        <div class="info-label">Esijäähdytys</div><input type="text" id="mc-esijaahd">
-        <div class="info-label">LTO</div><input type="text" id="mc-lto">
-        <div class="info-label">Koneikkosäädin</div><input type="text" id="mc-saadin">
-        <div class="info-label">Lisätieto</div><textarea id="mc-lisatieto" class="auto-grow"></textarea>
-
-        <button class="save-btn" style="background: var(--success);" onclick="saveChanges()">Tallenna ja sulje</button>
-    </div>
-
     <div id="rotation-alert">🔄 Infonäyttö-kierto päällä • Kosketa näyttöä keskeyttääksesi</div>
     <div id="map"></div>
 
     <script>
-        // *** UUSI ERILLINEN TESTIPALVELIN ***
-        const API_URL = "https://script.google.com/macros/s/AKfycbwa4OzBYTUT6uFDsa4dy8aBKJsjeYMZ7oR8WZyMBDBYHHwhgt6OYJVclhVpabIg4fj-PA/exec";
+        // *** TUOTANTOPALVELIN ***
+        const API_URL = "https://script.google.com/macros/s/AKfycbyBOHTQthc6qJZNePJYp4N02gwghsznMN6xfIx4lymUaLVxb4-cl9HAWFRMASZ9S_Y/exec";
 
         // Eristetyt muistiavaimet v.5 -versiolle
         const STORAGE_KEY_TOKEN = "sft_v5_token";
@@ -1183,13 +1120,6 @@
         let activeColorFilter = null;
         let namesVisible = false;
         let cachedUsersList = [];
-
-        const MC_FIELDS = [
-            "merkki","malli","vuosi","pesuri","kompressori","kylmaaine","maara",
-            "sekoitin","pesupumppu","tyhjennys","aine","vesiv","anturi",
-            "lauhdpuhallin","lauhdohjaus","magneettiv","kuivain","alijaahdv",
-            "paisuntav","oljy","esijaahd","lto","saadin","lisatieto"
-        ];
 
         const DEFAULT_GROUPS_CONFIG = [
             { id: "Tilasäiliö", label: "Tilasäiliö", icon: "🥛", subLabel: "Meijeri", legacyField: "dairy", options: ["Maito Suomi", "Hämeenlinnan Osuusmeijeri", "Emo Maito", "Juustoportti", "Satamaito", "Pohjolan Maito", "Maitokolmio"] },
@@ -1357,12 +1287,12 @@
                 if (res.status === "ok") {
                     asiakkaat = res.clients || [];
                     if (res.groups && Array.isArray(res.groups) && res.groups.length > 0) {
-                        groupsConfig = res.groups;
+                        groupsConfig = res.groups.filter(g => g.id !== "_mc_schema_meta" && !g.hidden);
                         localStorage.setItem(STORAGE_KEY_GROUPS, JSON.stringify(groupsConfig));
                         rebuildAllGroupSelects();
                         applyUserPermissions();
                     }
-                    localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+                    try { localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat)); } catch (e) {}
                     renderMarkers();
                 }
             } catch (e) {
@@ -1474,7 +1404,6 @@
         // --- PERUSNÄKYMÄN PALAUTUS ---
         function resetToDefaultView() {
             closePanel();
-            closeMachineCard();
             document.getElementById('settings-menu').style.display = 'none';
             document.getElementById('search-input').value = "";
             document.getElementById('search-results').style.display = 'none';
@@ -1493,6 +1422,7 @@
 
         // --- RYHMÄVALIKOIDEN RAKENNUS ---
         function rebuildAllGroupSelects() {
+            const visibleGroups = groupsConfig.filter(g => g.id !== "_mc_schema_meta" && !g.hidden);
             const groupFilter = document.getElementById('group-filter');
             const editGroup = document.getElementById('edit-group');
             const modalGroup = document.getElementById('modal-group-select');
@@ -1500,22 +1430,22 @@
             const curVal = groupFilter.value;
 
             groupFilter.innerHTML = `<option value="Kaikki">🌍 Kaikki asiakkaat</option>` +
-                groupsConfig.map(g => `<option value="${escapeHTML(g.id)}">${escapeHTML(g.icon)} ${escapeHTML(g.label)}</option>`).join('');
+                visibleGroups.map(g => `<option value="${escapeHTML(g.id)}">${escapeHTML(g.icon)} ${escapeHTML(g.label)}</option>`).join('');
             if ([...groupFilter.options].some(o => o.value === curVal)) groupFilter.value = curVal;
 
-            const opts = groupsConfig.map(g => `<option value="${escapeHTML(g.id)}">${escapeHTML(g.label)}</option>`).join('');
+            const opts = visibleGroups.map(g => `<option value="${escapeHTML(g.id)}">${escapeHTML(g.label)}</option>`).join('');
             editGroup.innerHTML = opts;
             modalGroup.innerHTML = opts;
             umGroup.innerHTML = `<option value="Kaikki">🌍 Kaikki asiakkaat</option>` +
-                groupsConfig.map(g => `<option value="${escapeHTML(g.id)}">${escapeHTML(g.icon)} Vain ${escapeHTML(g.label)}</option>`).join('');
+                visibleGroups.map(g => `<option value="${escapeHTML(g.id)}">${escapeHTML(g.icon)} Vain ${escapeHTML(g.label)}</option>`).join('');
 
-            const tsG = groupsConfig.find(g => g.id === "Tilasäiliö" || g.legacyField === "dairy");
+            const tsG = visibleGroups.find(g => g.id === "Tilasäiliö" || g.legacyField === "dairy");
             if (tsG) {
                 document.getElementById('dairy-filter').innerHTML = `<option value="Kaikki">${escapeHTML(tsG.icon)} Kaikki (${escapeHTML(tsG.subLabel)})</option>` + tsG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
                 document.getElementById('edit-dairy').innerHTML = `<option value="-">- Valitse -</option>` + tsG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
                 document.getElementById('um-dairy').innerHTML = `<option value="Kaikki">Kaikki</option>` + tsG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
             }
-            const shG = groupsConfig.find(g => g.id === "Kauppa" || g.legacyField === "shopKetju");
+            const shG = visibleGroups.find(g => g.id === "Kauppa" || g.legacyField === "shopKetju");
             if (shG) {
                 document.getElementById('shop-filter').innerHTML = `<option value="Kaikki">${escapeHTML(shG.icon)} Kaikki (${escapeHTML(shG.subLabel)})</option>` + shG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
                 document.getElementById('edit-shop-ketju').innerHTML = `<option value="-">- Valitse -</option>` + shG.options.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
@@ -1563,41 +1493,27 @@
 
         // --- NASTOJEN VÄRILOGIIKKA ---
         function getMarkerColor(a) {
-            const currentFilter = document.getElementById('group-filter').value;
-            let pvmLista = [];
+            const currentFilter = (document.getElementById('group-filter') || {}).value || "Kaikki";
+            const tarkistaKV = (currentFilter === "Käytönvalvonta");
+            const tuoreinISO = haeTuoreinPvm(a, tarkistaKV);
 
-            if (a.huoltoLoki && a.huoltoLoki.length > 0) {
-                a.huoltoLoki.forEach(entry => {
-                    if (entry.pvm && entry.pvm !== "-") {
-                        const isKVLog = entry.muistiinpano && entry.muistiinpano.includes("Käytönvalvonta");
-                        if (currentFilter === "Käytönvalvonta") {
-                            if (isKVLog) pvmLista.push(new Date(entry.pvm));
-                        } else {
-                            if (!isKVLog) pvmLista.push(new Date(entry.pvm));
-                        }
-                    }
-                });
-            }
-
-            if (pvmLista.length === 0) {
-                const backupDate = (currentFilter === "Käytönvalvonta") ? a.monitoringDate : a.lastService;
-                if (backupDate && backupDate !== "-") pvmLista.push(new Date(backupDate));
-            }
-
-            if (pvmLista.length === 0) return 'blue';
-            pvmLista.sort((x, y) => y - x);
-            const tuorein = pvmLista[0];
+            if (!tuoreinISO) return 'blue';
+            const osat = tuoreinISO.split('-');
+            const tuorein = new Date(parseInt(osat[0], 10), parseInt(osat[1], 10) - 1, parseInt(osat[2], 10));
             if (isNaN(tuorein.getTime())) return 'blue';
 
-            const tänään = new Date();
-            const interval = (currentFilter === "Käytönvalvonta") ? 6 : parseInt(a.interval || 12);
+            const nyt = new Date();
+            const tanaan = new Date(nyt.getFullYear(), nyt.getMonth(), nyt.getDate());
+            const interval = tarkistaKV ? 6 : parseInt(a.interval || 12, 10);
+
             const seuraava = new Date(tuorein);
             seuraava.setMonth(seuraava.getMonth() + interval);
+
             const varoitus = new Date(seuraava);
             varoitus.setMonth(varoitus.getMonth() - 2);
 
-            if (tänään >= seuraava) return 'red';
-            if (tänään >= varoitus) return 'yellow';
+            if (tanaan >= seuraava) return 'red';
+            if (tanaan >= varoitus) return 'yellow';
             return 'green';
         }
 
@@ -1720,7 +1636,6 @@
             document.getElementById('dairy-section').style.display = 'none';
             document.getElementById('shop-ketju-section').style.display = 'none';
             document.getElementById('dynamic-sub-edit-section').style.display = 'none';
-            document.getElementById('btn-machine-card').style.display = (selectedId === "Tilasäiliö") ? 'block' : 'none';
 
             if (gConfig && gConfig.subLabel && gConfig.options && gConfig.options.length > 0) {
                 if (gConfig.legacyField === "dairy") {
@@ -1807,45 +1722,15 @@
             if (srvDate) { a.lastService = srvDate; a.isServiced = true; }
             else { a.lastService = "-"; a.isServiced = false; }
 
-            if (document.getElementById('machine-card-panel').classList.contains('active')) {
-                a.machineCard = {};
-                MC_FIELDS.forEach(f => { a.machineCard[f] = document.getElementById('mc-' + f).value; });
-            }
-
-            localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+            try { localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat)); } catch (e) {}
             renderMarkers();
             closePanel();
-            closeMachineCard();
             await saveSingleClientToCloud(a);
         }
 
         // --- SUORITTAJAN KIRJAUS & HUOLTOHISTORIA ---
         let techNames = JSON.parse(localStorage.getItem(STORAGE_KEY_TECHS)) || [];
         let logActionType = "";
-
-        document.getElementById('btn-mark-service').onclick = () => {
-            logActionType = "huolto";
-            document.getElementById('edit-service-date').value = new Date().toISOString().split('T')[0];
-            openTechModal("Huollon suorittaja", "var(--success)");
-        };
-        document.getElementById('btn-mark-kv').onclick = () => {
-            logActionType = "kv";
-            document.getElementById('edit-monitoring-date').value = new Date().toISOString().split('T')[0];
-            openTechModal("Käytönvalvonnan suorittaja", "var(--purple)");
-        };
-
-        document.getElementById('edit-service-date').onchange = function() {
-            if (document.activeElement === this && this.value) {
-                logActionType = "huolto";
-                openTechModal("Huollon suorittaja (kalenteri)", "var(--success)");
-            }
-        };
-        document.getElementById('edit-monitoring-date').onchange = function() {
-            if (document.activeElement === this && this.value) {
-                logActionType = "kv";
-                openTechModal("Käytönvalvonnan suorittaja (kalenteri)", "var(--purple)");
-            }
-        };
 
         function openTechModal(title, color) {
             const t = document.getElementById('pro-modal-title');
@@ -1893,7 +1778,7 @@
             a.huoltoLoki.unshift({ pvm: pvm, muistiinpano: noteText, id: Date.now() });
 
             document.getElementById('pro-name-modal').style.display = 'none';
-            localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+            try { localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat)); } catch (e) {}
             await saveSingleClientToCloud(a);
             resetToDefaultView();
         }
@@ -1913,7 +1798,7 @@
                 syy: selitys
             });
 
-            localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
+            try { localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat)); } catch (e) {}
             renderMarkers();
             renderHistory(currentIndex);
             await saveSingleClientToCloud(a);
@@ -1961,48 +1846,6 @@
             }
         }
 
-        async function updateCustomerAddress() {
-            if (currentIndex === null) return;
-            if (confirm("Haluatko valita uuden sijainnin suoraan kartalta?")) {
-                isRelocating = true;
-                document.getElementById('map').classList.add('map-select-active');
-                document.getElementById('btn-edit-address').innerText = "📍 Klikkaa uutta kohtaa kartalta";
-            } else {
-                const osoite = prompt("Anna uusi osoite:", asiakkaat[currentIndex].address);
-                if (osoite) {
-                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(osoite)}`);
-                    const data = await res.json();
-                    if (data && data[0]) {
-                        asiakkaat[currentIndex].address = data[0].display_name;
-                        asiakkaat[currentIndex].lat = parseFloat(data[0].lat);
-                        asiakkaat[currentIndex].lon = parseFloat(data[0].lon);
-                        renderMarkers();
-                        openPanel(currentIndex);
-                        await saveSingleClientToCloud(asiakkaat[currentIndex]);
-                    }
-                }
-            }
-        }
-
-        async function addNewManual() {
-            const nimi = prompt("Asiakkaan nimi:");
-            if (!nimi) return;
-            const osoite = prompt("Asiakkaan osoite:");
-            if (!osoite) return;
-            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(osoite)}`);
-            const data = await res.json();
-            if (data && data[0]) {
-                openGroupModal({
-                    id: "id_" + Date.now(), name: nimi.trim(), address: data[0].display_name,
-                    lastService: "-", monitoringDate: "-", notes: "", interval: "12",
-                    group: "muut", dairy: "-", shopKetju: "-", monitoring: false,
-                    lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), isServiced: false
-                });
-            } else {
-                alert("Osoitetta ei löytynyt.");
-            }
-        }
-
         function openGroupModal(cust) {
             pendingNewCustomer = cust;
             document.getElementById('group-modal').style.display = 'flex';
@@ -2029,30 +1872,10 @@
             if (currentIndex === null || !confirm("Poistetaanko asiakas pysyvästi?")) return;
             const removed = asiakkaat.splice(currentIndex, 1)[0];
             closePanel();
-            closeMachineCard();
             renderMarkers();
             showSyncStatus("⏳ Poistetaan...");
             await apiCall({ action: "deleteOneClient", token: authToken, clientId: removed.id });
             showSyncStatus("✅ Poistettu pilvestä");
-        }
-
-        // --- KONEKORTTI ---
-        function openMachineCard() {
-            if (currentIndex === null) return;
-            const a = asiakkaat[currentIndex];
-            document.getElementById('mc-cust-name').innerText = a.name;
-            MC_FIELDS.forEach(f => {
-                document.getElementById('mc-' + f).value = (a.machineCard && a.machineCard[f]) ? a.machineCard[f] : "";
-            });
-            const mcPanel = document.getElementById('machine-card-panel');
-            mcPanel.scrollTop = 0;
-            mcPanel.classList.add('active');
-
-            requestAnimationFrame(() => autoResizeTextarea(document.getElementById('mc-lisatieto')));
-        }
-
-        function closeMachineCard() {
-            document.getElementById('machine-card-panel').classList.remove('active');
         }
 
         // --- EXCEL TUONTI JA VIENTI ---
@@ -2062,7 +1885,7 @@
             const reader = new FileReader();
 
             reader.onload = async function(evt) {
-                document.getElementById('loading-text').innerText = "Tuodaan asiakastiedot ja konekortit...";
+                document.getElementById('loading-text').innerText = "Tuodaan asiakastiedot...";
                 document.getElementById('loading-spinner').style.display = 'flex';
                 try {
                     let importedList = [];
@@ -2120,20 +1943,7 @@
                                     monitoring: r["Käytönvalvonta"] === "Kyllä",
                                     notes: r.Muistiinpanot || r.muistiinpanot || "",
                                     lat: lat, lon: lon,
-                                    huoltoLoki: huoltoLoki,
-                                    machineCard: {
-                                        merkki: r["Merkki"] || "", malli: r["Malli"] || "", vuosi: r["Asennusvuosi"] || "",
-                                        pesuri: r["Pesuri"] || "", kompressori: r["Kompressori"] || "", kylmaaine: r["Kylmäaine"] || "",
-                                        maara: r["Kylmäaine määrä"] || "", sekoitin: r["Sekoitinmoottori"] || "",
-                                        pesupumppu: r["Pesurin pumppu"] || "", tyhjennys: r["Tyhjennysventtiili"] || "",
-                                        aine: r["Pesuainepumppu"] || "", vesiv: r["Vesiventtiili"] || "",
-                                        anturi: r["Lämpötila-anturi"] || "", lauhdpuhallin: r["Lauhdutinpuhallin"] || "",
-                                        lauhdohjaus: r["Lauhdutin puhallin ohjaus"] || "", magneettiv: r["Magneettiventtiili"] || "",
-                                        kuivain: r["Kuivain"] || "", alijaahdv: r["Alijäähdytys venttiili"] || "",
-                                        paisuntav: r["Paisuntaventtiili"] || "", oljy: r["Öljy"] || "",
-                                        esijaahd: r["Esijäähdytys"] || "", lto: r["LTO"] || "",
-                                        saadin: r["Koneikkosäädin"] || "", lisatieto: r["Lisätieto"] || ""
-                                    }
+                                    huoltoLoki: huoltoLoki
                                 });
                             }
                         }
@@ -2160,23 +1970,24 @@
         function exportToExcel() {
             if (!asiakkaat || asiakkaat.length === 0) return alert("Ei tietoja!");
             const exportData = asiakkaat.map(a => {
-                const mc = a.machineCard || {};
                 const lokiTeksti = (a.huoltoLoki && a.huoltoLoki.length > 0)
                     ? a.huoltoLoki.map(l => `${l.pvm}: ${l.muistiinpano}`).join(" | ")
                     : "";
                 return {
-                    "Nimi": a.name, "Osoite": a.address, "Ryhmä": a.group, "Meijeri": a.dairy || "-", "Ketju": a.shopKetju || "-",
-                    "Viimeisin huolto": a.lastService, "Käytönvalvonta tehty": a.monitoringDate || "-", "Huoltoväli (kk)": a.interval,
-                    "Huollettu": a.isServiced ? "Kyllä" : "Ei", "Käytönvalvonta": a.monitoring ? "Kyllä" : "Ei",
-                    "Merkki": mc.merkki || "", "Malli": mc.malli || "", "Asennusvuosi": mc.vuosi || "", "Pesuri": mc.pesuri || "",
-                    "Kompressori": mc.kompressori || "", "Kylmäaine": mc.kylmaaine || "", "Kylmäaine määrä": mc.maara || "",
-                    "Sekoitinmoottori": mc.sekoitin || "", "Pesurin pumppu": mc.pesupumppu || "", "Tyhjennysventtiili": mc.tyhjennys || "",
-                    "Pesuainepumppu": mc.aine || "", "Vesiventtiili": mc.vesiv || "", "Lämpötila-anturi": mc.anturi || "",
-                    "Lauhdutinpuhallin": mc.lauhdpuhallin || "", "Lauhdutin puhallin ohjaus": mc.lauhdohjaus || "",
-                    "Magneettiventtiili": mc.magneettiv || "", "Kuivain": mc.kuivain || "", "Alijäähdytys venttiili": mc.alijaahdv || "",
-                    "Paisuntaventtiili": mc.paisuntav || "", "Öljy": mc.oljy || "", "Esijäähdytys": mc.esijaahd || "",
-                    "LTO": mc.lto || "", "Koneikkosäädin": mc.saadin || "", "Lisätieto": mc.lisatieto || "",
-                    "Lat": a.lat, "Lon": a.lon, "Muistiinpanot": a.notes || "", "Huoltohistoria_Loki": lokiTeksti
+                    "Nimi": a.name,
+                    "Osoite": a.address,
+                    "Ryhmä": a.group,
+                    "Meijeri": a.dairy || "-",
+                    "Ketju": a.shopKetju || "-",
+                    "Viimeisin huolto": a.lastService,
+                    "Käytönvalvonta tehty": a.monitoringDate || "-",
+                    "Huoltoväli (kk)": a.interval,
+                    "Huollettu": a.isServiced ? "Kyllä" : "Ei",
+                    "Käytönvalvonta": a.monitoring ? "Kyllä" : "Ei",
+                    "Lat": a.lat,
+                    "Lon": a.lon,
+                    "Muistiinpanot": a.notes || "",
+                    "Huoltohistoria_Loki": lokiTeksti
                 };
             });
             const ws = XLSX.utils.json_to_sheet(exportData);
@@ -2327,7 +2138,10 @@
         }
 
         function renderGroupMgmtUI() {
-            document.getElementById('gm-list').innerHTML = groupsConfig.map((g, gIdx) => `
+            const visibleGroups = groupsConfig.filter(g => g.id !== "_mc_schema_meta" && !g.hidden);
+            document.getElementById('gm-list').innerHTML = visibleGroups.map((g) => {
+                const gIdx = groupsConfig.indexOf(g);
+                return `
                 <div class="gm-group-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                         <strong style="font-size:14.5px;">${escapeHTML(g.icon)} ${escapeHTML(g.label)}</strong>
@@ -2350,7 +2164,8 @@
                         `).join('')}
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function addNewGroupConfig() {
@@ -2461,7 +2276,6 @@
 
         function suljeKaikkiInfoIkkunat() {
             closePanel();
-            closeMachineCard();
             document.getElementById('settings-menu').style.display = 'none';
             document.querySelectorAll('.modal-backdrop').forEach(m => m.style.display = 'none');
             document.getElementById('search-input').value = "";
@@ -2524,9 +2338,8 @@
                 document.getElementById('settings-menu').style.display = 'none';
                 return;
             }
-            if ((document.getElementById('info-panel').classList.contains('active') || document.getElementById('machine-card-panel').classList.contains('active')) && !isRelocating) {
+            if (document.getElementById('info-panel').classList.contains('active') && !isRelocating) {
                 closePanel();
-                closeMachineCard();
                 map.flyTo(isMobile() ? [64.5, 26.0] : [63.68, 25.98], isMobile() ? 5 : 7);
                 return;
             }
@@ -2566,2087 +2379,589 @@
             initAppAfterLogin();
         }
     </script>
+
     <!-- ===================================================================== -->
-<!-- LISÄOSA: KONEKORTIN VARAOSAKENTTIEN LISÄYS, MUOKKAUS JA POISTO        -->
-<!-- ===================================================================== -->
-<script>
-(function() {
-    const STORAGE_KEY_MC_SCHEMA = "sft_v5_mc_schema";
-
-    // Oletuskentät (vastaavat täsmälleen nykyisiä konekortin kenttiä)
-    const DEFAULT_MC_SCHEMA = [
-        { id: "merkki", label: "Merkki", type: "text" },
-        { id: "malli", label: "Malli", type: "text" },
-        { id: "vuosi", label: "Asennusvuosi", type: "text" },
-        { id: "pesuri", label: "Pesuri", type: "text" },
-        { id: "kompressori", label: "Kompressori", type: "text" },
-        { id: "kylmaaine", label: "Kylmäaine", type: "text" },
-        { id: "maara", label: "Kylmäaine määrä", type: "text" },
-        { id: "sekoitin", label: "Sekoitinmoottori", type: "text" },
-        { id: "pesupumppu", label: "Pesurin pumppu", type: "text" },
-        { id: "tyhjennys", label: "Tyhjennysventtiili", type: "text" },
-        { id: "aine", label: "Pesuainepumppu", type: "text" },
-        { id: "vesiv", label: "Vesiventtiili", type: "text" },
-        { id: "anturi", label: "Lämpötila-anturi(t)", type: "text" },
-        { id: "lauhdpuhallin", label: "Lauhdutinpuhallin", type: "text" },
-        { id: "lauhdohjaus", label: "Lauhdutin puhallin ohjaus", type: "text" },
-        { id: "magneettiv", label: "Magneettiventtiili", type: "text" },
-        { id: "kuivain", label: "Kuivain", type: "text" },
-        { id: "alijaahdv", label: "Alijäähdytys venttiili", type: "text" },
-        { id: "paisuntav", label: "Paisuntaventtiili ja suutin", type: "text" },
-        { id: "oljy", label: "Öljy", type: "text" },
-        { id: "esijaahd", label: "Esijäähdytys", type: "text" },
-        { id: "lto", label: "LTO", type: "text" },
-        { id: "saadin", label: "Koneikkosäädin", type: "text" },
-        { id: "lisatieto", label: "Lisätieto", type: "textarea" }
-    ];
-
-    let mcSchema = JSON.parse(localStorage.getItem(STORAGE_KEY_MC_SCHEMA)) || JSON.parse(JSON.stringify(DEFAULT_MC_SCHEMA));
-    let isMcEditMode = false;
-
-    // 1. Synkronoidaan konekortin kenttärakenne pilven kautta (groupsConfigin yhteydessä)
-    function syncSchemaFromGroups() {
-        if (!Array.isArray(groupsConfig)) return;
-        const metaGroup = groupsConfig.find(g => g.id === "_mc_schema_meta");
-        if (metaGroup && Array.isArray(metaGroup.schema) && metaGroup.schema.length > 0) {
-            mcSchema = metaGroup.schema;
-            localStorage.setItem(STORAGE_KEY_MC_SCHEMA, JSON.stringify(mcSchema));
-        }
-    }
-
-    async function saveMcSchemaToCloud() {
-        localStorage.setItem(STORAGE_KEY_MC_SCHEMA, JSON.stringify(mcSchema));
-        if (Array.isArray(groupsConfig)) {
-            let metaGroup = groupsConfig.find(g => g.id === "_mc_schema_meta");
-            if (!metaGroup) {
-                metaGroup = { id: "_mc_schema_meta", label: "_mc_schema_meta", hidden: true, schema: mcSchema };
-                groupsConfig.push(metaGroup);
-            } else {
-                metaGroup.schema = mcSchema;
-            }
-            localStorage.setItem(STORAGE_KEY_GROUPS, JSON.stringify(groupsConfig));
-            try {
-                await apiCall({ action: "saveGroups", token: authToken, groups: groupsConfig });
-                showSyncStatus("✅ Konekortin kentät tallennettu");
-            } catch (e) {
-                showSyncStatus("❌ Virhe kenttien tallennuksessa", true);
-            }
-        }
-    }
-
-    // Piilotetaan tekninen metatietoryhmä ryhmävalikoista ja hallinnasta
-    const origRebuildSelects = window.rebuildAllGroupSelects;
-    window.rebuildAllGroupSelects = function() {
-        syncSchemaFromGroups();
-        const filtered = groupsConfig.filter(g => g.id !== "_mc_schema_meta" && !g.hidden);
-        const backup = groupsConfig;
-        groupsConfig = filtered;
-        if (typeof origRebuildSelects === 'function') origRebuildSelects();
-        groupsConfig = backup;
-    };
-
-    const origRenderGroupMgmt = window.renderGroupMgmtUI;
-    window.renderGroupMgmtUI = function() {
-        const filtered = groupsConfig.filter(g => g.id !== "_mc_schema_meta" && !g.hidden);
-        const backup = groupsConfig;
-        groupsConfig = filtered;
-        if (typeof origRenderGroupMgmt === 'function') origRenderGroupMgmt();
-        groupsConfig = backup;
-    };
-
-    // 2. Konekortin dynaaminen piirtäminen
-    function buildMachineCardUI() {
-        const panel = document.getElementById('machine-card-panel');
-        if (!panel) return;
-
-        // Säilytetään nykyiset kenttäarvot muistissa uudelleenpiirron yli
-        const currentValues = {};
-        mcSchema.forEach(f => {
-            const el = document.getElementById('mc-' + f.id);
-            if (el) currentValues[f.id] = el.value;
-            else if (currentIndex !== null && asiakkaat[currentIndex] && asiakkaat[currentIndex].machineCard) {
-                currentValues[f.id] = asiakkaat[currentIndex].machineCard[f.id] || "";
-            }
-        });
-
-        const canEdit = userPerms ? userPerms.canEdit : true;
-        const custName = (currentIndex !== null && asiakkaat[currentIndex]) ? asiakkaat[currentIndex].name : "-";
-
-        let fieldsHTML = mcSchema.map((f, idx) => {
-            const val = escapeHTML(currentValues[f.id] || "");
-            const editControls = isMcEditMode ? `
-                <div style="display:inline-flex; gap:4px; align-items:center;">
-                    ${idx > 0 ? `<button type="button" onclick="window._mcMoveField(${idx}, -1)" style="border:1px solid #cbd5e1; background:white; border-radius:6px; cursor:pointer; font-size:11px; padding:2px 6px;" title="Siirrä ylös">⬆️</button>` : ''}
-                    ${idx < mcSchema.length - 1 ? `<button type="button" onclick="window._mcMoveField(${idx}, 1)" style="border:1px solid #cbd5e1; background:white; border-radius:6px; cursor:pointer; font-size:11px; padding:2px 6px;" title="Siirrä alas">⬇️</button>` : ''}
-                    <button type="button" onclick="window._mcRenameField(${idx})" style="border:1px solid #fde68a; background:#fef3c7; color:#92400e; border-radius:6px; cursor:pointer; font-size:11px; padding:2px 7px; font-weight:600;" title="Muokkaa kentän nimeä">✏️ Nimi</button>
-                    <button type="button" onclick="window._mcDeleteField(${idx})" style="border:1px solid #fecaca; background:#fef2f2; color:var(--danger); border-radius:6px; cursor:pointer; font-size:11px; padding:2px 7px; font-weight:bold;" title="Poista kenttä">🗑️</button>
-                </div>
-            ` : '';
-
-            const inputHTML = (f.type === "textarea")
-                ? `<textarea id="mc-${escapeHTML(f.id)}" class="auto-grow">${val}</textarea>`
-                : `<input type="text" id="mc-${escapeHTML(f.id)}" value="${val}">`;
-
-            return `
-                <div style="margin-top: 12px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-                        <div class="info-label" style="margin:0;">${escapeHTML(f.label)}</div>
-                        ${editControls}
+    <!-- LISÄOSA: ÄLYKÄS SUOMEN OSOITEHAKU & KLIKATTAVA VALINTALISTA            -->
+    <!-- ===================================================================== -->
+    <script>
+    (function() {
+        const modalHTML = `
+            <div id="address-picker-modal" class="modal-backdrop" style="z-index: 10005;">
+                <div class="modal-box" style="max-width: 440px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+                        <h3 style="margin:0; font-size:17px; color:var(--text-main);">📍 Valitse oikea osoite</h3>
+                        <button type="button" id="addr-picker-close" class="close-btn">&times;</button>
                     </div>
-                    ${inputHTML}
-                </div>
-            `;
-        }).join('');
-
-        const addSectionHTML = isMcEditMode ? `
-            <div style="margin-top: 18px; padding: 14px; background: #f0f7ff; border: 1px dashed #60a5fa; border-radius: 14px;">
-                <div class="info-label" style="margin-top:0; color:var(--primary);">➕ Lisää uusi varaosakenttä</div>
-                <input type="text" id="mc-new-field-name" placeholder="Kentän nimi (esim. Kierrätyspumppu)..." style="margin-bottom:8px;">
-                <select id="mc-new-field-type" style="margin-bottom:10px;">
-                    <option value="text">Yksirivinen tekstikenttä</option>
-                    <option value="textarea">Laajeneva tekstilaatikko (pitkä teksti)</option>
-                </select>
-                <button type="button" onclick="window._mcAddField()" style="width:100%; background:var(--primary); color:white; border:none; padding:10px; border-radius:10px; font-weight:600; cursor:pointer;">➕ Lisää kenttä korttiin</button>
-            </div>
-        ` : '';
-
-        panel.innerHTML = `
-            <div class="panel-header">
-                <div>
-                    <h2 style="color: #b45309; margin: 0; font-size: 20px;">📋 Konekortti</h2>
-                    <div id="mc-cust-name" style="font-weight: 600; color: var(--primary); margin-top: 4px; font-size: 14px; word-break: break-word;">${escapeHTML(custName)}</div>
-                </div>
-                <div style="display:flex; gap:6px; align-items:center;">
-                    ${canEdit ? `<button type="button" onclick="window._mcToggleEditMode()" style="background:${isMcEditMode ? 'var(--nav-bg)' : '#f1f5f9'}; color:${isMcEditMode ? 'white' : 'var(--text-main)'}; border:1px solid #cbd5e1; padding:7px 11px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer;">${isMcEditMode ? '✅ Valmis' : '⚙️ Muokkaa kenttiä'}</button>` : ''}
-                    <button class="close-btn" onclick="closeMachineCard()">&times;</button>
+                    <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px 0;">Klikkaa listalta oikeaa vaihtoehtoa:</p>
+                    <div id="addr-picker-list" style="display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto;"></div>
+                    <button type="button" id="addr-picker-cancel" class="btn" style="margin-top:14px; background:#f1f5f9; color:var(--text-main); border:1px solid #cbd5e1;">Peruuta</button>
                 </div>
             </div>
-            ${fieldsHTML}
-            ${addSectionHTML}
-            <button class="save-btn" style="background: var(--success); margin-top: 18px;" onclick="saveChanges()">Tallenna ja sulje</button>
         `;
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
 
-        // Aktivoidaan tekstilaatikoiden automaattinen venyminen
-        panel.querySelectorAll('textarea.auto-grow').forEach(el => {
-            el.addEventListener('input', () => autoResizeTextarea(el));
-            autoResizeTextarea(el);
-        });
-    }
+        function valitseOsoiteListalta(vaihtoehdot) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('address-picker-modal');
+                const listDiv = document.getElementById('addr-picker-list');
+                const closeBtn = document.getElementById('addr-picker-close');
+                const cancelBtn = document.getElementById('addr-picker-cancel');
 
-    // 3. Kenttien hallintatoiminnot
-    window._mcToggleEditMode = function() {
-        isMcEditMode = !isMcEditMode;
-        buildMachineCardUI();
-    };
+                listDiv.innerHTML = "";
 
-    window._mcAddField = async function() {
-        const nameInp = document.getElementById('mc-new-field-name');
-        const typeInp = document.getElementById('mc-new-field-type');
-        const label = (nameInp ? nameInp.value : "").trim();
-        if (!label) return alert("Kirjoita uuden varaosakentän nimi!");
+                vaihtoehdot.forEach((item) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.style.cssText = `
+                        width: 100%;
+                        text-align: left;
+                        padding: 12px 14px;
+                        background: #f8fafc;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 12px;
+                        cursor: pointer;
+                        font-family: inherit;
+                        transition: all 0.15s ease;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 3px;
+                    `;
+                    btn.onmouseover = () => {
+                        btn.style.background = '#eff6ff';
+                        btn.style.borderColor = 'var(--primary)';
+                    };
+                    btn.onmouseout = () => {
+                        btn.style.background = '#f8fafc';
+                        btn.style.borderColor = '#cbd5e1';
+                    };
 
-        const id = "custom_" + Date.now();
-        mcSchema.push({ id: id, label: label, type: typeInp ? typeInp.value : "text" });
-        buildMachineCardUI();
-        await saveMcSchemaToCloud();
-    };
+                    btn.innerHTML = `
+                        <strong style="font-size:14px; color:var(--primary);">${escapeHTML(item.label)}</strong>
+                        <span style="font-size:11.5px; color:var(--text-muted);">${escapeHTML(item.subLabel)}</span>
+                    `;
 
-    window._mcRenameField = async function(idx) {
-        const field = mcSchema[idx];
-        if (!field) return;
-        const newLabel = prompt("Muokkaa kentän nimeä:", field.label);
-        if (!newLabel || !newLabel.trim() || newLabel.trim() === field.label) return;
-
-        field.label = newLabel.trim();
-        buildMachineCardUI();
-        await saveMcSchemaToCloud();
-    };
-
-    window._mcDeleteField = async function(idx) {
-        const field = mcSchema[idx];
-        if (!field) return;
-        if (!confirm(`Poistetaanko kenttä "${field.label}" konekortista?`)) return;
-
-        mcSchema.splice(idx, 1);
-        buildMachineCardUI();
-        await saveMcSchemaToCloud();
-    };
-
-    window._mcMoveField = async function(idx, direction) {
-        const target = idx + direction;
-        if (target < 0 || target >= mcSchema.length) return;
-        [mcSchema[idx], mcSchema[target]] = [mcSchema[target], mcSchema[idx]];
-        buildMachineCardUI();
-        await saveMcSchemaToCloud();
-    };
-
-    // 4. Yhdistetään konekortin avaus, tallennus ja Excel-varmuuskopiointi dynaamisiin kenttiin
-    window.openMachineCard = function() {
-        if (currentIndex === null) return;
-        syncSchemaFromGroups();
-        isMcEditMode = false;
-        buildMachineCardUI();
-        const mcPanel = document.getElementById('machine-card-panel');
-        mcPanel.scrollTop = 0;
-        mcPanel.classList.add('active');
-        requestAnimationFrame(() => resizeAllAutoGrowFields());
-    };
-
-    const origSaveChanges = window.saveChanges;
-    window.saveChanges = async function() {
-        if (currentIndex !== null && document.getElementById('machine-card-panel').classList.contains('active')) {
-            const a = asiakkaat[currentIndex];
-            if (!a.machineCard) a.machineCard = {};
-            mcSchema.forEach(f => {
-                const el = document.getElementById('mc-' + f.id);
-                if (el) a.machineCard[f.id] = el.value;
-            });
-        }
-        if (typeof origSaveChanges === 'function') {
-            await origSaveChanges();
-        }
-    };
-
-    // Päivitetään Excel-varmuuskopiointi viemään myös uudet dynaamiset kentät
-    window.exportToExcel = function() {
-        if (!asiakkaat || asiakkaat.length === 0) return alert("Ei tietoja!");
-        const exportData = asiakkaat.map(a => {
-            const mc = a.machineCard || {};
-            const lokiTeksti = (a.huoltoLoki && a.huoltoLoki.length > 0)
-                ? a.huoltoLoki.map(l => `${l.pvm}: ${l.muistiinpano}`).join(" | ")
-                : "";
-
-            const row = {
-                "Nimi": a.name, "Osoite": a.address, "Ryhmä": a.group, "Meijeri": a.dairy || "-", "Ketju": a.shopKetju || "-",
-                "Viimeisin huolto": a.lastService, "Käytönvalvonta tehty": a.monitoringDate || "-", "Huoltoväli (kk)": a.interval,
-                "Huollettu": a.isServiced ? "Kyllä" : "Ei", "Käytönvalvonta": a.monitoring ? "Kyllä" : "Ei"
-            };
-
-            mcSchema.forEach(f => {
-                row[f.label] = mc[f.id] || "";
-            });
-
-            row["Lat"] = a.lat;
-            row["Lon"] = a.lon;
-            row["Muistiinpanot"] = a.notes || "";
-            row["Huoltohistoria_Loki"] = lokiTeksti;
-            return row;
-        });
-
-        const ws = XLSX.utils.json_to_sheet(exportData);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Asiakkaat");
-        XLSX.writeFile(wb, "Asiakkaat_V5_Varmuuskopio.xlsx");
-    };
-})();
-</script>
-<!-- ===================================================================== -->
-<!-- LISÄOSA: ÄLYKÄS SUOMEN OSOITEHAKU (POSTINUMERO & POSTITOIMIPAIKKA)    -->
-<!-- ===================================================================== -->
-<script>
-(function() {
-    // Etsii osoitteen Suomesta, tunnistaa postinumeron (5 numeroa) ja postitoimipaikan
-    async function etsiSuomalainenOsoite(syote) {
-        const teksti = String(syote || "").trim();
-        if (!teksti) return null;
-
-        // Poimitaan 5-numeroinen suomalainen postinumero (esim. 60100 tai 61100)
-        const postinroMatch = teksti.match(/\b(\d{5})\b/);
-        const postinro = postinroMatch ? postinroMatch[1] : "";
-
-        // Erotellaan katuosoite (ensimmäinen osa ennen pilkkua tai ennen postinumeroa)
-        let katuOsa = teksti;
-        if (teksti.includes(",")) {
-            katuOsa = teksti.split(",")[0].trim();
-        } else if (postinro) {
-            katuOsa = teksti.split(postinro)[0].trim();
-        }
-
-        // Poimitaan mahdollinen postitoimipaikka (postinumeron jälkeinen teksti tai pilkun jälkeinen teksti)
-        let toimipaikka = "";
-        if (postinro) {
-            const jalkeen = teksti.split(postinro)[1];
-            if (jalkeen) toimipaikka = jalkeen.replace(/,/g, " ").trim();
-        } else if (teksti.includes(",")) {
-            toimipaikka = teksti.split(",").slice(1).join(" ").trim();
-        }
-
-        const haeNominatim = async (params) => {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=fi&limit=6&${params}`;
-            const res = await fetch(url);
-            return await res.json();
-        };
-
-        let tulokset = [];
-
-        // 1. Ensisijainen haku: koko käyttäjän syöte Suomeen rajattuna
-        tulokset = await haeNominatim(`q=${encodeURIComponent(teksti)}`);
-
-        // 2. Jos ei löytynyt ja postinumero on tiedossa: haetaan katu + postinumero
-        if ((!tulokset || tulokset.length === 0) && katuOsa && postinro) {
-            tulokset = await haeNominatim(`street=${encodeURIComponent(katuOsa)}&postalcode=${encodeURIComponent(postinro)}`);
-        }
-
-        // 3. Jos ei vieläkään löytynyt: haetaan pelkällä katuosoitteella ja suodatetaan postinumeron/postitoimipaikan mukaan
-        if ((!tulokset || tulokset.length === 0) && katuOsa) {
-            const katuTulokset = await haeNominatim(`q=${encodeURIComponent(katuOsa)}`);
-            if (Array.isArray(katuTulokset) && katuTulokset.length > 0) {
-                const suodatetut = katuTulokset.filter(item => {
-                    const kokoTeksti = (item.display_name || "").toLowerCase();
-                    const addrPosti = (item.address && item.address.postcode) || "";
-                    if (postinro && addrPosti.startsWith(postinro.substring(0, 3))) return true;
-                    if (toimipaikka && kokoTeksti.includes(toimipaikka.toLowerCase())) return true;
-                    return false;
+                    btn.onclick = () => {
+                        modal.style.display = 'none';
+                        resolve(item);
+                    };
+                    listDiv.appendChild(btn);
                 });
-                tulokset = suodatetut.length > 0 ? suodatetut : katuTulokset;
-            }
-        }
 
-        // 4. Viimeinen varakeino: pelkkä postinumero + postitoimipaikka (keskipiste kartalle)
-        if ((!tulokset || tulokset.length === 0) && (postinro || toimipaikka)) {
-            const alueHaku = [postinro, toimipaikka].filter(Boolean).join(" ");
-            tulokset = await haeNominatim(`q=${encodeURIComponent(alueHaku)}`);
-        }
-
-        if (!tulokset || tulokset.length === 0) return null;
-
-        // Muotoillaan selkeä suomalainen osoite (Katu, Postinumero Postitoimipaikka/Kunta)
-        const muotoileOsoite = (item) => {
-            const a = item.address || {};
-            const katu = [a.road || a.pedestrian || a.residential || "", a.house_number || ""].filter(Boolean).join(" ");
-            const posti = a.postcode || postinro || "";
-            const paikka = a.village || a.suburb || a.town || a.city || a.municipality || toimipaikka || "";
-            const kunta = a.municipality || a.city || a.town || "";
-
-            if (katu && (posti || paikka)) {
-                const kuntaLisays = (kunta && paikka && kunta.toLowerCase() !== paikka.toLowerCase()) ? ` (${kunta})` : "";
-                return `${katu}, ${[posti, paikka].filter(Boolean).join(" ")}${kuntaLisays}`.trim();
-            }
-            return item.display_name;
-        };
-
-        // Jos täsmälleen 1 osuma (tai ensimmäinen täsmää postinumeroon/toimipaikkaan), valitaan se suoraan
-        if (tulokset.length === 1) {
-            return {
-                address: muotoileOsoite(tulokset[0]),
-                lat: parseFloat(tulokset[0].lat),
-                lon: parseFloat(tulokset[0].lon)
-            };
-        }
-
-        // Jos osumia on useita, kysytään käyttäjältä oikea numeroituna listana
-        const vaihtoehdot = tulokset.slice(0, 5).map((item, idx) => `${idx + 1}. ${muotoileOsoite(item)}`).join("\n");
-        const valinta = prompt(`Löytyi useita osoitteita. Kirjoita oikean vaihtoehdon numero (1-${Math.min(5, tulokset.length)}):\n\n${vaihtoehdot}`, "1");
-        if (!valinta) return null;
-
-        const valittuIdx = parseInt(valinta, 10) - 1;
-        const valittu = tulokset[valittuIdx] || tulokset[0];
-
-        return {
-            address: muotoileOsoite(valittu),
-            lat: parseFloat(valittu.lat),
-            lon: parseFloat(valittu.lon)
-        };
-    }
-
-    // 1. Korvataan "Lisää asiakas käsin" -toiminto käyttämään älykästä hakua
-    window.addNewManual = async function() {
-        const nimi = prompt("Asiakkaan nimi:");
-        if (!nimi || !nimi.trim()) return;
-
-        const osoite = prompt("Asiakkaan osoite (esim. Keskustie 5, 61100 Peräseinäjoki):");
-        if (!osoite || !osoite.trim()) return;
-
-        showSyncStatus("🔍 Haetaan osoitetta...");
-        const loydetty = await etsiSuomalainenOsoite(osoite);
-
-        if (loydetty) {
-            openGroupModal({
-                id: "id_" + Date.now(),
-                name: nimi.trim(),
-                address: loydetty.address,
-                lastService: "-",
-                monitoringDate: "-",
-                notes: "",
-                interval: "12",
-                group: "muut",
-                dairy: "-",
-                shopKetju: "-",
-                monitoring: false,
-                lat: loydetty.lat,
-                lon: loydetty.lon,
-                isServiced: false
-            });
-        } else {
-            alert("Osoitetta ei löytynyt. Kokeile kirjoittaa muodossa: Katuosoite, Postinumero Postitoimipaikka.");
-        }
-    };
-
-    // 2. Korvataan asiakaskortin "Muokkaa osoitetta" -toiminto käyttämään älykästä hakua
-    window.updateCustomerAddress = async function() {
-        if (currentIndex === null) return;
-        if (confirm("Haluatko valita uuden sijainnin suoraan kartalta?\n(Paina 'Peruuta' jos haluat kirjoittaa osoitteen tekstinä)")) {
-            isRelocating = true;
-            document.getElementById('map').classList.add('map-select-active');
-            document.getElementById('btn-edit-address').innerText = "📍 Klikkaa uutta kohtaa kartalta";
-        } else {
-            const osoite = prompt("Anna uusi osoite (esim. Keskustie 5, 61100 Peräseinäjoki):", asiakkaat[currentIndex].address);
-            if (!osoite || !osoite.trim()) return;
-
-            showSyncStatus("🔍 Haetaan osoitetta...");
-            const loydetty = await etsiSuomalainenOsoite(osoite);
-
-            if (loydetty) {
-                asiakkaat[currentIndex].address = loydetty.address;
-                asiakkaat[currentIndex].lat = loydetty.lat;
-                asiakkaat[currentIndex].lon = loydetty.lon;
-                renderMarkers();
-                openPanel(currentIndex);
-                map.flyTo([loydetty.lat, loydetty.lon], 12);
-                await saveSingleClientToCloud(asiakkaat[currentIndex]);
-            } else {
-                alert("Osoitetta ei löytynyt. Tarkista kirjoitusasu tai valitse sijainti kartalta.");
-            }
-        }
-    };
-})();
-</script>
-<!-- ===================================================================== -->
-<!-- LISÄOSA: ÄLYKÄS SUOMEN OSOITEHAKU & KLIKATTAVA VALINTALISTA            -->
-<!-- ===================================================================== -->
-<script>
-(function() {
-    // 1. Luodaan tyylikäs valintaikkuna osoitteen klikkaamista varten
-    const modalHTML = `
-        <div id="address-picker-modal" class="modal-backdrop" style="z-index: 10005;">
-            <div class="modal-box" style="max-width: 440px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
-                    <h3 style="margin:0; font-size:17px; color:var(--text-main);">📍 Valitse oikea osoite</h3>
-                    <button type="button" id="addr-picker-close" class="close-btn">&times;</button>
-                </div>
-                <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px 0;">Klikkaa listalta oikeaa vaihtoehtoa:</p>
-                <div id="addr-picker-list" style="display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto;"></div>
-                <button type="button" id="addr-picker-cancel" class="btn" style="margin-top:14px; background:#f1f5f9; color:var(--text-main); border:1px solid #cbd5e1;">Peruuta</button>
-            </div>
-        </div>
-    `;
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-
-    // Näyttää valintaikkunan ja palauttaa klikatun osoitteen
-    function valitseOsoiteListalta(vaihtoehdot) {
-        return new Promise((resolve) => {
-            const modal = document.getElementById('address-picker-modal');
-            const listDiv = document.getElementById('addr-picker-list');
-            const closeBtn = document.getElementById('addr-picker-close');
-            const cancelBtn = document.getElementById('addr-picker-cancel');
-
-            listDiv.innerHTML = "";
-
-            vaihtoehdot.forEach((item) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.style.cssText = `
-                    width: 100%;
-                    text-align: left;
-                    padding: 12px 14px;
-                    background: #f8fafc;
-                    border: 1px solid #cbd5e1;
-                    border-radius: 12px;
-                    cursor: pointer;
-                    font-family: inherit;
-                    transition: all 0.15s ease;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 3px;
-                `;
-                btn.onmouseover = () => {
-                    btn.style.background = '#eff6ff';
-                    btn.style.borderColor = 'var(--primary)';
-                };
-                btn.onmouseout = () => {
-                    btn.style.background = '#f8fafc';
-                    btn.style.borderColor = '#cbd5e1';
-                };
-
-                btn.innerHTML = `
-                    <strong style="font-size:14px; color:var(--primary);">${escapeHTML(item.label)}</strong>
-                    <span style="font-size:11.5px; color:var(--text-muted);">${escapeHTML(item.subLabel)}</span>
-                `;
-
-                btn.onclick = () => {
+                const sulje = () => {
                     modal.style.display = 'none';
-                    resolve(item);
+                    resolve(null);
                 };
-                listDiv.appendChild(btn);
-            });
 
-            const sulje = () => {
-                modal.style.display = 'none';
-                resolve(null);
-            };
-
-            closeBtn.onclick = sulje;
-            cancelBtn.onclick = sulje;
-            modal.style.display = 'flex';
-        });
-    }
-
-    // 2. Etsii osoitteen Suomesta postinumeron ja postitoimipaikan avulla
-    async function etsiSuomalainenOsoite(syote) {
-        const teksti = String(syote || "").trim();
-        if (!teksti) return null;
-
-        const postinroMatch = teksti.match(/\b(\d{5})\b/);
-        const postinro = postinroMatch ? postinroMatch[1] : "";
-
-        let katuOsa = teksti;
-        if (teksti.includes(",")) {
-            katuOsa = teksti.split(",")[0].trim();
-        } else if (postinro) {
-            katuOsa = teksti.split(postinro)[0].trim();
-        }
-
-        let toimipaikka = "";
-        if (postinro) {
-            const jalkeen = teksti.split(postinro)[1];
-            if (jalkeen) toimipaikka = jalkeen.replace(/,/g, " ").trim();
-        } else if (teksti.includes(",")) {
-            toimipaikka = teksti.split(",").slice(1).join(" ").trim();
-        }
-
-        const haeNominatim = async (params) => {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=fi&limit=8&${params}`;
-            const res = await fetch(url);
-            return await res.json();
-        };
-
-        let tulokset = [];
-
-        // 1. Ensisijainen haku koko syötteellä
-        tulokset = await haeNominatim(`q=${encodeURIComponent(teksti)}`);
-
-        // 2. Varahaku katu + postinumero
-        if ((!tulokset || tulokset.length === 0) && katuOsa && postinro) {
-            tulokset = await haeNominatim(`street=${encodeURIComponent(katuOsa)}&postalcode=${encodeURIComponent(postinro)}`);
-        }
-
-        // 3. Varahaku pelkällä kadulla ja suodatus postinumeron / postitoimipaikan mukaan
-        if ((!tulokset || tulokset.length === 0) && katuOsa) {
-            const katuTulokset = await haeNominatim(`q=${encodeURIComponent(katuOsa)}`);
-            if (Array.isArray(katuTulokset) && katuTulokset.length > 0) {
-                const suodatetut = katuTulokset.filter(item => {
-                    const kokoTeksti = (item.display_name || "").toLowerCase();
-                    const addrPosti = (item.address && item.address.postcode) || "";
-                    if (postinro && addrPosti.startsWith(postinro.substring(0, 3))) return true;
-                    if (toimipaikka && kokoTeksti.includes(toimipaikka.toLowerCase())) return true;
-                    return false;
-                });
-                tulokset = suodatetut.length > 0 ? suodatetut : katuTulokset;
-            }
-        }
-
-        // 4. Viimeinen varakeino: postinumero + postitoimipaikka
-        if ((!tulokset || tulokset.length === 0) && (postinro || toimipaikka)) {
-            const alueHaku = [postinro, toimipaikka].filter(Boolean).join(" ");
-            tulokset = await haeNominatim(`q=${encodeURIComponent(alueHaku)}`);
-        }
-
-        if (!tulokset || tulokset.length === 0) return null;
-
-        // Muotoillaan vaihtoehdot selkeiksi korteiksi
-        const muotoillut = tulokset.slice(0, 6).map((item) => {
-            const a = item.address || {};
-            const katu = [a.road || a.pedestrian || a.residential || "", a.house_number || ""].filter(Boolean).join(" ");
-            const posti = a.postcode || postinro || "";
-            const paikka = a.village || a.suburb || a.town || a.city || a.municipality || toimipaikka || "";
-            const kunta = a.municipality || a.city || a.town || "";
-
-            let paateksti = item.display_name;
-            if (katu && (posti || paikka)) {
-                const kuntaLisays = (kunta && paikka && kunta.toLowerCase() !== paikka.toLowerCase()) ? ` (${kunta})` : "";
-                paateksti = `${katu}, ${[posti, paikka].filter(Boolean).join(" ")}${kuntaLisays}`.trim();
-            }
-
-            return {
-                label: paateksti,
-                subLabel: item.display_name,
-                address: paateksti,
-                lat: parseFloat(item.lat),
-                lon: parseFloat(item.lon)
-            };
-        });
-
-        // Jos täsmälleen 1 osuma, palautetaan suoraan
-        if (muotoillut.length === 1) {
-            return muotoillut[0];
-        }
-
-        // Muuten avataan klikattava valintalista
-        return await valitseOsoiteListalta(muotoillut);
-    }
-
-    // 3. Kytketään "Lisää asiakas käsin" -toimintoon
-    window.addNewManual = async function() {
-        const nimi = prompt("Asiakkaan nimi:");
-        if (!nimi || !nimi.trim()) return;
-
-        const osoite = prompt("Asiakkaan osoite (esim. Keskustie 5, 61100 Peräseinäjoki):");
-        if (!osoite || !osoite.trim()) return;
-
-        showSyncStatus("🔍 Haetaan osoitetta...");
-        const loydetty = await etsiSuomalainenOsoite(osoite);
-
-        if (loydetty) {
-            openGroupModal({
-                id: "id_" + Date.now(),
-                name: nimi.trim(),
-                address: loydetty.address,
-                lastService: "-",
-                monitoringDate: "-",
-                notes: "",
-                interval: "12",
-                group: "muut",
-                dairy: "-",
-                shopKetju: "-",
-                monitoring: false,
-                lat: loydetty.lat,
-                lon: loydetty.lon,
-                isServiced: false
+                closeBtn.onclick = sulje;
+                cancelBtn.onclick = sulje;
+                modal.style.display = 'flex';
             });
         }
-    };
 
-    // 4. Kytketään asiakaskortin "Muokkaa osoitetta" -toimintoon
-    window.updateCustomerAddress = async function() {
-        if (currentIndex === null) return;
-        if (confirm("Haluatko valita uuden sijainnin suoraan kartalta?\n(Paina 'Peruuta' jos haluat kirjoittaa osoitteen tekstinä)")) {
-            isRelocating = true;
-            document.getElementById('map').classList.add('map-select-active');
-            document.getElementById('btn-edit-address').innerText = "📍 Klikkaa uutta kohtaa kartalta";
-        } else {
-            const osoite = prompt("Anna uusi osoite (esim. Keskustie 5, 61100 Peräseinäjoki):", asiakkaat[currentIndex].address);
+        async function etsiSuomalainenOsoite(syote) {
+            const teksti = String(syote || "").trim();
+            if (!teksti) return null;
+
+            const postinroMatch = teksti.match(/\b(\d{5})\b/);
+            const postinro = postinroMatch ? postinroMatch[1] : "";
+
+            let katuOsa = teksti;
+            if (teksti.includes(",")) {
+                katuOsa = teksti.split(",")[0].trim();
+            } else if (postinro) {
+                katuOsa = teksti.split(postinro)[0].trim();
+            }
+
+            let toimipaikka = "";
+            if (postinro) {
+                const jalkeen = teksti.split(postinro)[1];
+                if (jalkeen) toimipaikka = jalkeen.replace(/,/g, " ").trim();
+            } else if (teksti.includes(",")) {
+                toimipaikka = teksti.split(",").slice(1).join(" ").trim();
+            }
+
+            const haeNominatim = async (params) => {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=fi&limit=8&${params}`;
+                const res = await fetch(url);
+                return await res.json();
+            };
+
+            let tulokset = await haeNominatim(`q=${encodeURIComponent(teksti)}`);
+
+            if ((!tulokset || tulokset.length === 0) && katuOsa && postinro) {
+                tulokset = await haeNominatim(`street=${encodeURIComponent(katuOsa)}&postalcode=${encodeURIComponent(postinro)}`);
+            }
+
+            if ((!tulokset || tulokset.length === 0) && katuOsa) {
+                const katuTulokset = await haeNominatim(`q=${encodeURIComponent(katuOsa)}`);
+                if (Array.isArray(katuTulokset) && katuTulokset.length > 0) {
+                    const suodatetut = katuTulokset.filter(item => {
+                        const kokoTeksti = (item.display_name || "").toLowerCase();
+                        const addrPosti = (item.address && item.address.postcode) || "";
+                        if (postinro && addrPosti.startsWith(postinro.substring(0, 3))) return true;
+                        if (toimipaikka && kokoTeksti.includes(toimipaikka.toLowerCase())) return true;
+                        return false;
+                    });
+                    tulokset = suodatetut.length > 0 ? suodatetut : katuTulokset;
+                }
+            }
+
+            if ((!tulokset || tulokset.length === 0) && (postinro || toimipaikka)) {
+                const alueHaku = [postinro, toimipaikka].filter(Boolean).join(" ");
+                tulokset = await haeNominatim(`q=${encodeURIComponent(alueHaku)}`);
+            }
+
+            if (!tulokset || tulokset.length === 0) return null;
+
+            const muotoillut = tulokset.slice(0, 6).map((item) => {
+                const a = item.address || {};
+                const katu = [a.road || a.pedestrian || a.residential || "", a.house_number || ""].filter(Boolean).join(" ");
+                const posti = a.postcode || postinro || "";
+                const paikka = a.village || a.suburb || a.town || a.city || a.municipality || toimipaikka || "";
+                const kunta = a.municipality || a.city || a.town || "";
+
+                let paateksti = item.display_name;
+                if (katu && (posti || paikka)) {
+                    const kuntaLisays = (kunta && paikka && kunta.toLowerCase() !== paikka.toLowerCase()) ? ` (${kunta})` : "";
+                    paateksti = `${katu}, ${[posti, paikka].filter(Boolean).join(" ")}${kuntaLisays}`.trim();
+                }
+
+                return {
+                    label: paateksti,
+                    subLabel: item.display_name,
+                    address: paateksti,
+                    lat: parseFloat(item.lat),
+                    lon: parseFloat(item.lon)
+                };
+            });
+
+            if (muotoillut.length === 1) return muotoillut[0];
+            return await valitseOsoiteListalta(muotoillut);
+        }
+
+        window.addNewManual = async function() {
+            const nimi = prompt("Asiakkaan nimi:");
+            if (!nimi || !nimi.trim()) return;
+
+            const osoite = prompt("Asiakkaan osoite (esim. Keskustie 5, 61100 Peräseinäjoki):");
             if (!osoite || !osoite.trim()) return;
 
             showSyncStatus("🔍 Haetaan osoitetta...");
             const loydetty = await etsiSuomalainenOsoite(osoite);
 
             if (loydetty) {
-                asiakkaat[currentIndex].address = loydetty.address;
-                asiakkaat[currentIndex].lat = loydetty.lat;
-                asiakkaat[currentIndex].lon = loydetty.lon;
-                renderMarkers();
-                openPanel(currentIndex);
-                map.flyTo([loydetty.lat, loydetty.lon], 12);
-                await saveSingleClientToCloud(asiakkaat[currentIndex]);
-            }
-        }
-    };
-})();
-</script>
-<!-- ===================================================================== -->
-<!-- LISÄOSA: KÄNNYKÄN JA ISON PYSTYSUUNTAISEN KOSKETUSNÄYTÖN SKAALAUS      -->
-<!-- ===================================================================== -->
-<style>
-    /* 1. Kosketusnäyttöjen sormiystävälliset minimikoot (kännykät & pystynäytöt) */
-    @media (pointer: coarse), screen and (max-width: 900px), screen and (orientation: portrait) {
-        input[type="text"],
-        input[type="password"],
-        input[type="date"],
-        select,
-        textarea,
-        .nav-select,
-        #search-input {
-            font-size: 16px !important;
-            min-height: 46px !important;
-        }
-
-        .btn, .save-btn, .service-btn, .machine-btn, .delete-btn, .nav-btn {
-            min-height: 48px !important;
-            font-size: 15px !important;
-            padding: 12px 16px !important;
-        }
-
-        .close-btn {
-            width: 42px !important;
-            height: 42px !important;
-            font-size: 24px !important;
-        }
-
-        .edit-addr-btn, .edit-name-btn {
-            min-height: 38px !important;
-            padding: 8px 12px !important;
-            font-size: 13.5px !important;
-        }
-    }
-
-    /* 2. Iso pystysuuntainen kosketusnäyttö (leveys 769px–1200px pystyasennossa, esim. 1080x1920) */
-    @media screen and (min-width: 769px) and (orientation: portrait) {
-        .top-navbar {
-            flex-wrap: wrap;
-            padding: 14px 18px;
-            gap: 12px;
-        }
-
-        .nav-brand {
-            width: auto;
-        }
-
-        .nav-actions {
-            margin-left: auto;
-        }
-
-        .nav-filters {
-            order: 3;
-            flex-basis: 100%;
-            max-width: 100%;
-            width: 100%;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 10px;
-        }
-
-        #mobile-controls-toggle {
-            display: none !important;
-        }
-
-        /* Kelluva asiakaskortti leveämpänä ja helppolukuisena isolla pystynäytöllä */
-        #info-panel, #machine-card-panel {
-            top: 138px;
-            bottom: 84px;
-            width: 480px;
-            right: -520px;
-        }
-
-        #info-panel.active, #machine-card-panel.active {
-            right: 18px;
-        }
-
-        /* Tilastopalkki siistiksi alareunaan */
-        #stat-counter {
-            left: 18px;
-            right: 18px;
-            bottom: 18px;
-            justify-content: space-between;
-            padding: 10px 16px;
-            border-radius: 16px;
-        }
-
-        .stat-pill {
-            flex: 1;
-            justify-content: center;
-            padding: 8px 12px;
-            font-size: 13.5px;
-        }
-
-        /* Piilotetaan pienet oikean alakulman karttanapit ettei tilastopalkki mene päälle */
-        .leaflet-bottom.leaflet-right {
-            bottom: 86px !important;
-        }
-    }
-
-    /* 3. Kännykän pystynäyttö (enintään 768px leveä) */
-    @media screen and (max-width: 768px) {
-        .top-navbar {
-            top: 8px;
-            left: 8px;
-            right: 8px;
-            padding: 10px 12px;
-            border-radius: 14px;
-        }
-
-        #mobile-controls-toggle {
-            display: inline-flex !important;
-            min-height: 40px !important;
-            padding: 6px 12px !important;
-            font-size: 13px !important;
-        }
-
-        .top-navbar.mobile-collapsed .nav-filters,
-        .top-navbar.mobile-collapsed .nav-actions {
-            display: none !important;
-        }
-
-        #stat-counter {
-            left: 8px;
-            bottom: 10px;
-            padding: 8px 10px;
-            border-radius: 14px;
-            max-width: calc(100vw - 16px);
-        }
-
-        #stat-counter:not(.stat-collapsed) {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            width: calc(100vw - 16px);
-        }
-
-        #stat-counter:not(.stat-collapsed) #stat-mobile-toggle,
-        #stat-counter:not(.stat-collapsed) .stat-total-pill {
-            grid-column: 1 / -1;
-            justify-content: space-between;
-        }
-
-        .stat-pill {
-            justify-content: space-between;
-            padding: 8px 10px;
-            font-size: 12.5px;
-        }
-    }
-</style>
-
-<script>
-(function() {
-    // Tunnistaa sekä kapeat ruudut että isot pystysuuntaiset näytöt (kuten 1080x1920 infonäytön)
-    function onkoPystyNaytto() {
-        return window.innerHeight > window.innerWidth || window.innerWidth <= 900;
-    }
-
-    // Keskitetään Suomi koko pystynäytön korkeudelle sopivaksi
-    function keskitäKarttaNaytonMukaan(animoi = true) {
-        if (typeof map === 'undefined' || !map) return;
-        const pysty = onkoPystyNaytto();
-        const keskipiste = pysty ? [64.6, 26.0] : [63.68, 25.98];
-        const zoomTaso = (window.innerWidth <= 768) ? 5 : (pysty ? 6 : 7);
-
-        if (animoi) map.flyTo(keskipiste, zoomTaso);
-        else map.setView(keskipiste, zoomTaso);
-    }
-
-    // Päivitetään Perusnäkymä-palautus käyttämään ruudun suunnan mukaista zoomia
-    const origResetView = window.resetToDefaultView;
-    window.resetToDefaultView = function() {
-        if (typeof origResetView === 'function') {
-            origResetView();
-        }
-        keskitäKarttaNaytonMukaan(true);
-    };
-
-    // Reagoidaan ruudun kääntämiseen (pysty <-> vaaka) lennossa
-    window.addEventListener('resize', () => {
-        const navbar = document.getElementById('top-navbar');
-        if (navbar && window.innerWidth > 768) {
-            navbar.classList.remove('mobile-collapsed');
-        }
-    });
-
-    // Asetetaan oikea alkuzoom heti sivun auetessa
-    setTimeout(() => keskitäKarttaNaytonMukaan(false), 300);
-})();
-</script>
-<!-- ===================================================================== -->
-<!-- LISÄOSA: KONEKORTIN VALOKUVAT HD-LAADULLA (TERÄVÄT TYYPPIKILVET)      -->
-<!-- ===================================================================== -->
-<script>
-(function() {
-    const MAX_PHOTOS_PER_CARD = 4;
-    const CHUNK_SIZE = 38000; // Turvallinen solukoko Google Sheetsille (< 50 000 merkkiä)
-
-    if (!document.getElementById('mc-photo-lightbox')) {
-        const lightboxHTML = `
-            <div id="mc-photo-lightbox" class="modal-backdrop" style="z-index: 10020; background: rgba(15, 23, 42, 0.92);" onclick="this.style.display='none'">
-                <div style="position:relative; max-width:96vw; max-height:92vh; display:flex; flex-direction:column; align-items:center;" onclick="event.stopPropagation()">
-                    <button type="button" onclick="document.getElementById('mc-photo-lightbox').style.display='none'" style="position:absolute; top:-44px; right:0; background:white; border:none; width:38px; height:38px; border-radius:50%; font-size:22px; cursor:pointer; font-weight:bold;">&times;</button>
-                    <img id="mc-lightbox-img" src="" alt="Konekortin kuva" style="max-width:96vw; max-height:84vh; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,0.6); object-fit:contain; background:#000;">
-                    <div id="mc-lightbox-caption" style="color:white; font-size:13px; margin-top:10px; font-weight:500;"></div>
-                </div>
-            </div>
-        `;
-        document.body.insertAdjacentHTML('beforeend', lightboxHTML);
-    }
-
-    // 1. Pakkaa kuvan terävään HD-laatuun (1400 px, laatu 0.82 -> tyyppikilvet luettavissa)
-    function pakkaaKuvaHD(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const maxSide = 1400;
-                    let w = img.width;
-                    let h = img.height;
-
-                    if (w > maxSide || h > maxSide) {
-                        if (w > h) {
-                            h = Math.round((h * maxSide) / w);
-                            w = maxSide;
-                        } else {
-                            w = Math.round((w * maxSide) / h);
-                            h = maxSide;
-                        }
-                    }
-
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.imageSmoothingEnabled = true;
-                    ctx.imageSmoothingQuality = 'high';
-                    ctx.drawImage(img, 0, 0, w, h);
-
-                    // Terävä JPEG-laatu (0.82)
-                    resolve(canvas.toDataURL('image/jpeg', 0.82));
-                };
-                img.onerror = () => reject(new Error("Kuvan lukeminen epäonnistui."));
-                img.src = e.target.result;
-            };
-            reader.onerror = () => reject(new Error("Tiedoston luku epäonnistui."));
-            reader.readAsDataURL(file);
-        });
-    }
-
-    // 2. Pilkkoo ja kokoaa kuvat Google Sheetsin solurajojen mukaisesti
-    function pilkoKuvatTallennukseen(asiakas) {
-        if (!asiakas || !asiakas.machineCard) return;
-        const photos = Array.isArray(asiakas.machineCard.photos) ? asiakas.machineCard.photos : [];
-
-        // Poistetaan vanhat palat
-        Object.keys(asiakas).forEach(k => {
-            if (k.startsWith('_pchunk_')) delete asiakas[k];
-        });
-
-        if (photos.length === 0) {
-            delete asiakas.machineCard.photos;
-            return;
-        }
-
-        // Koodataan kuvataulukko ja pilkotaan 38 000 merkin lohkoihin
-        const fullJson = JSON.stringify(photos);
-        const totalChunks = Math.ceil(fullJson.length / CHUNK_SIZE);
-        asiakas._pchunk_count = totalChunks;
-
-        for (let i = 0; i < totalChunks; i++) {
-            asiakas['_pchunk_' + i] = fullJson.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-        }
-
-        // Poistetaan raaka iso taulukko machineCard-solusta, jotta 50 000 merkin raja ei ylity
-        delete asiakas.machineCard.photos;
-    }
-
-    function kokoaKuvatAsiakkaalle(asiakas) {
-        if (!asiakas) return [];
-        if (asiakas.machineCard && typeof asiakas.machineCard === "string") {
-            try { asiakas.machineCard = JSON.parse(asiakas.machineCard); } catch (e) { asiakas.machineCard = {}; }
-        }
-        if (!asiakas.machineCard || typeof asiakas.machineCard !== "object") {
-            asiakas.machineCard = {};
-        }
-
-        // Jos kuvat ovat jo koottuna muistissa
-        if (Array.isArray(asiakas.machineCard.photos) && asiakas.machineCard.photos.length > 0) {
-            return asiakas.machineCard.photos;
-        }
-
-        // Kootaan pilkotuista lohkoista takaisin yhtenäiseksi kuvaksi
-        const count = parseInt(asiakas._pchunk_count || 0, 10);
-        if (count > 0) {
-            let combined = "";
-            for (let i = 0; i < count; i++) {
-                if (asiakas['_pchunk_' + i]) combined += asiakas['_pchunk_' + i];
-            }
-            if (combined) {
-                try {
-                    const parsed = JSON.parse(combined);
-                    if (Array.isArray(parsed)) {
-                        asiakas.machineCard.photos = parsed;
-                        return parsed;
-                    }
-                } catch (e) {}
-            }
-        }
-
-        asiakas.machineCard.photos = [];
-        return asiakas.machineCard.photos;
-    }
-
-    // 3. Piirtää kuvaosion konekortin sisään
-    function renderMachinePhotos() {
-        const panel = document.getElementById('machine-card-panel');
-        if (!panel || currentIndex === null) return;
-
-        const oldSection = document.getElementById('mc-photos-section');
-        if (oldSection) oldSection.remove();
-
-        const a = asiakkaat[currentIndex];
-        const photos = kokoaKuvatAsiakkaalle(a);
-        const canEdit = userPerms ? userPerms.canEdit : true;
-
-        const section = document.createElement('div');
-        section.id = 'mc-photos-section';
-        section.style.cssText = 'margin-top: 18px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; flex-shrink: 0;';
-
-        let gridHTML = '';
-        if (photos.length > 0) {
-            gridHTML = `
-                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;">
-                    ${photos.map((p, idx) => `
-                        <div style="position:relative; border-radius:10px; overflow:hidden; border:1px solid #cbd5e1; background:#0f172a; aspect-ratio: 4/3;">
-                            <img src="${p.data}" alt="Kuva ${idx + 1}" onclick="window._mcOpenPhoto(${idx})" style="width:100%; height:100%; object-fit:cover; cursor:pointer; display:block;">
-                            ${p.date ? `<span style="position:absolute; bottom:4px; left:4px; background:rgba(15,23,42,0.75); color:white; font-size:10px; padding:2px 6px; border-radius:4px; pointer-events:none;">${escapeHTML(p.date)}</span>` : ''}
-                            ${canEdit ? `<button type="button" onclick="window._mcDeletePhoto(${idx})" style="position:absolute; top:5px; right:5px; background:rgba(239,68,68,0.92); color:white; border:none; width:26px; height:26px; border-radius:50%; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,0.3);" title="Poista kuva">🗑️</button>` : ''}
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-        } else {
-            gridHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:10px 0;">Ei tallennettuja valokuvia.</div>`;
-        }
-
-        const uploadBtnHTML = (canEdit && photos.length < MAX_PHOTOS_PER_CARD) ? `
-            <label for="mc-photo-upload" style="display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:10px; padding:10px 12px; background:white; color:var(--primary); border:1px dashed var(--primary); border-radius:10px; font-size:13px; font-weight:600; cursor:pointer;">
-                📷 Lisää tai ota HD-valokuva (${photos.length}/${MAX_PHOTOS_PER_CARD})
-            </label>
-            <input type="file" id="mc-photo-upload" accept="image/*" style="display:none;">
-        ` : (canEdit ? `<div style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-top:8px;">Enimmäismäärä (${MAX_PHOTOS_PER_CARD} kuvaa) täynnä. Poista vanha kuva lisätäksesi uuden.</div>` : '');
-
-        section.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <div class="info-label" style="margin:0;">📸 Laitteiston valokuvat (HD)</div>
-                <span style="font-size:11px; color:var(--text-muted);">${photos.length} / ${MAX_PHOTOS_PER_CARD}</span>
-            </div>
-            ${gridHTML}
-            ${uploadBtnHTML}
-        `;
-
-        const saveBtn = panel.querySelector('.save-btn');
-        if (saveBtn) panel.insertBefore(section, saveBtn);
-        else panel.appendChild(section);
-
-        const fileInp = document.getElementById('mc-photo-upload');
-        if (fileInp) {
-            fileInp.onchange = async function(e) {
-                const file = e.target.files[0];
-                if (!file || currentIndex === null) return;
-
-                showSyncStatus("⏳ Käsitellään HD-kuvaa...");
-                try {
-                    const hdDataUrl = await pakkaaKuvaHD(file);
-                    const a = asiakkaat[currentIndex];
-                    const currentPhotos = kokoaKuvatAsiakkaalle(a);
-
-                    currentPhotos.push({
-                        id: "img_" + Date.now(),
-                        date: new Date().toLocaleDateString('fi-FI'),
-                        data: hdDataUrl
-                    });
-
-                    try {
-                        localStorage.setItem("sft_v5_photos_" + a.id, JSON.stringify(currentPhotos));
-                    } catch (storageErr) {}
-
-                    renderMachinePhotos();
-                    await saveSingleClientToCloud(a);
-                } catch (err) {
-                    alert("Kuvan lisääminen epäonnistui: " + err.message);
-                }
-            };
-        }
-    }
-
-    // 4. Kuvan suurentaminen ja poistaminen
-    window._mcOpenPhoto = function(idx) {
-        if (currentIndex === null) return;
-        const photos = kokoaKuvatAsiakkaalle(asiakkaat[currentIndex]);
-        const photo = photos[idx];
-        if (!photo) return;
-
-        document.getElementById('mc-lightbox-img').src = photo.data;
-        document.getElementById('mc-lightbox-caption').innerText = photo.date ? `Tallennettu: ${photo.date} (Klikkaa taustaa sulkeaksesi)` : "";
-        document.getElementById('mc-photo-lightbox').style.display = 'flex';
-    };
-
-    window._mcDeletePhoto = async function(idx) {
-        if (currentIndex === null) return;
-        if (!confirm("Poistetaanko tämä valokuva konekortista?")) return;
-
-        const a = asiakkaat[currentIndex];
-        const photos = kokoaKuvatAsiakkaalle(a);
-        photos.splice(idx, 1);
-
-        try {
-            localStorage.setItem("sft_v5_photos_" + a.id, JSON.stringify(photos));
-        } catch (storageErr) {}
-
-        renderMachinePhotos();
-        await saveSingleClientToCloud(a);
-    };
-
-    // 5. Koukataan pilvitallennus, konekortin avaus ja tallennus
-    const origCloudSave = window.saveSingleClientToCloud;
-    window.saveSingleClientToCloud = async function(clientObj) {
-        if (clientObj) {
-            const photosCopy = [...kokoaKuvatAsiakkaalle(clientObj)];
-            pilkoKuvatTallennukseen(clientObj);
-            try {
-                return await origCloudSave(clientObj);
-            } finally {
-                // Palautetaan kuvat takaisin muistiin heti lähetyksen jälkeen
-                if (!clientObj.machineCard) clientObj.machineCard = {};
-                clientObj.machineCard.photos = photosCopy;
-                localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
-            }
-        }
-        return await origCloudSave(clientObj);
-    };
-
-    const prevOpenMc = window.openMachineCard;
-    window.openMachineCard = function() {
-        if (currentIndex !== null && asiakkaat[currentIndex]) {
-            const a = asiakkaat[currentIndex];
-            const photos = kokoaKuvatAsiakkaalle(a);
-            if (photos.length === 0) {
-                try {
-                    const backup = JSON.parse(localStorage.getItem("sft_v5_photos_" + a.id) || "[]");
-                    if (Array.isArray(backup) && backup.length > 0) {
-                        a.machineCard.photos = backup;
-                    }
-                } catch (e) {}
-            }
-        }
-        if (typeof prevOpenMc === 'function') prevOpenMc();
-        renderMachinePhotos();
-    };
-
-    const prevToggleMcEdit = window._mcToggleEditMode;
-    if (typeof prevToggleMcEdit === 'function') {
-        window._mcToggleEditMode = function() {
-            prevToggleMcEdit();
-            renderMachinePhotos();
-        };
-    }
-
-    const origSaveChanges = window.saveChanges;
-    window.saveChanges = async function() {
-        const idxToSave = currentIndex;
-        let preservedPhotos = [];
-        if (idxToSave !== null && asiakkaat[idxToSave]) {
-            preservedPhotos = [...kokoaKuvatAsiakkaalle(asiakkaat[idxToSave])];
-        }
-
-        if (typeof origSaveChanges === 'function') {
-            if (idxToSave !== null && asiakkaat[idxToSave]) {
-                if (!asiakkaat[idxToSave].machineCard) asiakkaat[idxToSave].machineCard = {};
-                asiakkaat[idxToSave].machineCard.photos = preservedPhotos;
-            }
-            await origSaveChanges();
-        }
-    };
-})();
-</script>
-<!-- ===================================================================== -->
-<!-- LISÄOSA: ASIAKASKOHTAINEN KONEKORTIN ERISTYS JA YLIKIRJOITUSSUOJA      -->
-<!-- ===================================================================== -->
-<script>
-(function() {
-    let activeClientId = null;
-
-    // 1. Varmistaa, että jokaisella asiakkaalla on uniikki ID ja täysin oma konekortti-objekti
-    function eristaYksiKonekortti(asiakas, seenIds) {
-        if (!asiakas || typeof asiakas !== "object") return;
-
-        const rawId = String(asiakas.id || "").trim();
-        if (!rawId || (seenIds && seenIds.has(rawId))) {
-            asiakas.id = "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-        }
-        if (seenIds) seenIds.add(String(asiakas.id));
-
-        if (typeof asiakas.machineCard === "string") {
-            try {
-                asiakas.machineCard = JSON.parse(asiakas.machineCard);
-            } catch (e) {
-                asiakas.machineCard = {};
-            }
-        }
-
-        if (!asiakas.machineCard || typeof asiakas.machineCard !== "object" || Array.isArray(asiakas.machineCard)) {
-            asiakas.machineCard = {};
-        } else {
-            // Syväkopio katkaisee mahdolliset jaetut muistiviittaukset asiakkaiden välillä
-            asiakas.machineCard = JSON.parse(JSON.stringify(asiakas.machineCard));
-        }
-    }
-
-    function eristaKaikkienKonekortit() {
-        if (!Array.isArray(asiakkaat)) return;
-        const seenIds = new Set();
-        asiakkaat.forEach(a => eristaYksiKonekortti(a, seenIds));
-    }
-
-    // Tyhjentää konekortin DOM-kentät, jottei edellisen asiakkaan data jää muistiin
-    function tyhjennaKonekorttiDOM() {
-        const mcPanel = document.getElementById('machine-card-panel');
-        if (!mcPanel) return;
-        delete mcPanel.dataset.ownerId;
-
-        if (typeof window._mcToggleEditMode === "function") {
-            mcPanel.innerHTML = "";
-        } else {
-            mcPanel.querySelectorAll('input[id^="mc-"], textarea[id^="mc-"]').forEach(el => {
-                if (el.type !== "file") el.value = "";
-            });
-        }
-    }
-
-    // 2. Pilvilatauksen yhteydessä eristetään kaikki kortit ja pidetään avoin asiakas kohdallaan
-    const prevLoadAll = window.loadAllFromCloud;
-    window.loadAllFromCloud = async function() {
-        if (typeof prevLoadAll === "function") {
-            await prevLoadAll();
-        }
-        eristaKaikkienKonekortit();
-
-        if (activeClientId !== null && Array.isArray(asiakkaat)) {
-            const uusiIdx = asiakkaat.findIndex(c => String(c.id) === String(activeClientId));
-            if (uusiIdx !== -1) {
-                currentIndex = uusiIdx;
-            } else {
-                window.closeMachineCard();
-                window.closePanel();
-            }
-        }
-    };
-
-    // 3. Asiakasta vaihdettaessa suljetaan ja tyhjennetään aina edellisen asiakkaan konekortti
-    const prevOpenPanel = window.openPanel;
-    window.openPanel = function(index) {
-        window.closeMachineCard();
-        if (Array.isArray(asiakkaat) && asiakkaat[index]) {
-            eristaYksiKonekortti(asiakkaat[index]);
-            activeClientId = String(asiakkaat[index].id);
-        } else {
-            activeClientId = null;
-        }
-        if (typeof prevOpenPanel === "function") {
-            prevOpenPanel(index);
-        }
-    };
-
-    // 4. Asiakaskortin sulkeminen sulkee ja tyhjentää myös konekortin
-    const prevClosePanel = window.closePanel;
-    window.closePanel = function() {
-        window.closeMachineCard();
-        activeClientId = null;
-        if (typeof prevClosePanel === "function") {
-            prevClosePanel();
-        }
-    };
-
-    // 5. Konekortin sulkeminen tyhjentää kentät DOM:sta
-    const prevCloseMachineCard = window.closeMachineCard;
-    window.closeMachineCard = function() {
-        if (typeof prevCloseMachineCard === "function") {
-            prevCloseMachineCard();
-        } else {
-            const mcPanel = document.getElementById('machine-card-panel');
-            if (mcPanel) mcPanel.classList.remove('active');
-        }
-        tyhjennaKonekorttiDOM();
-    };
-
-    // 6. Konekortin avaus lukitsee ja lataa VAIN valitun asiakkaan omat tiedot
-    const prevOpenMachineCard = window.openMachineCard;
-    window.openMachineCard = function() {
-        if (activeClientId !== null && Array.isArray(asiakkaat)) {
-            const oikeaIdx = asiakkaat.findIndex(c => String(c.id) === String(activeClientId));
-            if (oikeaIdx !== -1) currentIndex = oikeaIdx;
-        }
-        if (currentIndex === null || !asiakkaat[currentIndex]) return;
-
-        const a = asiakkaat[currentIndex];
-        eristaYksiKonekortti(a);
-        activeClientId = String(a.id);
-
-        // Tyhjennetään vanhat DOM-elementit ENNEN piirtoa, jotta buildMachineCardUI
-        // lukee tiedot aina asiakkaan omasta machineCard-objektista
-        tyhjennaKonekorttiDOM();
-
-        if (typeof prevOpenMachineCard === "function") {
-            prevOpenMachineCard();
-        }
-
-        const mcPanel = document.getElementById('machine-card-panel');
-        if (mcPanel) {
-            mcPanel.dataset.ownerId = String(a.id);
-            const otsikko = document.getElementById('mc-cust-name');
-            if (otsikko) otsikko.innerText = a.name || "-";
-
-            const ohitettavat = new Set(["mc-new-field-name", "mc-new-field-type", "mc-photo-upload"]);
-            mcPanel.querySelectorAll('input[id^="mc-"], textarea[id^="mc-"]').forEach(el => {
-                if (ohitettavat.has(el.id) || el.type === "file") return;
-                const avain = el.id.slice(3);
-                el.value = (a.machineCard && a.machineCard[avain] != null) ? String(a.machineCard[avain]) : "";
-                if (el.tagName === "TEXTAREA" && typeof autoResizeTextarea === "function") {
-                    autoResizeTextarea(el);
-                }
-            });
-        }
-    };
-
-    // 7. Tallennus tarkistaa kortin omistajan ja estää tietojen kopioitumisen & nollautumisen
-    const prevSaveChanges = window.saveChanges;
-    window.saveChanges = async function() {
-        if (activeClientId !== null && Array.isArray(asiakkaat)) {
-            const oikeaIdx = asiakkaat.findIndex(c => String(c.id) === String(activeClientId));
-            if (oikeaIdx !== -1) currentIndex = oikeaIdx;
-        }
-        if (currentIndex === null || !asiakkaat[currentIndex]) return;
-
-        const a = asiakkaat[currentIndex];
-        eristaYksiKonekortti(a);
-
-        const mcPanel = document.getElementById('machine-card-panel');
-        if (mcPanel && mcPanel.classList.contains('active')) {
-            // Tallennetaan konekortin kentät vain, jos avoin konekortti kuuluu tälle asiakkaalle
-            if (mcPanel.dataset.ownerId === String(a.id)) {
-                const nykyisetKuvat = (a.machineCard && Array.isArray(a.machineCard.photos))
-                    ? JSON.parse(JSON.stringify(a.machineCard.photos))
-                    : [];
-
-                const uusiKonekortti = {};
-                const ohitettavat = new Set(["mc-new-field-name", "mc-new-field-type", "mc-photo-upload"]);
-                mcPanel.querySelectorAll('input[id^="mc-"], textarea[id^="mc-"]').forEach(el => {
-                    if (ohitettavat.has(el.id) || el.type === "file") return;
-                    const avain = el.id.slice(3);
-                    uusiKonekortti[avain] = el.value;
+                openGroupModal({
+                    id: "id_" + Date.now(),
+                    name: nimi.trim(),
+                    address: loydetty.address,
+                    lastService: "-",
+                    monitoringDate: "-",
+                    notes: "",
+                    interval: "12",
+                    group: "muut",
+                    dairy: "-",
+                    shopKetju: "-",
+                    monitoring: false,
+                    lat: loydetty.lat,
+                    lon: loydetty.lon,
+                    isServiced: false
                 });
-
-                if (nykyisetKuvat.length > 0) {
-                    uusiKonekortti.photos = nykyisetKuvat;
-                }
-                a.machineCard = uusiKonekortti;
             }
-
-            // Suljetaan konekortti ennen alkuperäistä saveChanges-kutsua, jottei peruskoodi
-            // ylikirjoita a.machineCard-objektia ja hävitä lisättyjä varaosakenttiä tai kuvia
-            window.closeMachineCard();
-        }
-
-        if (typeof prevSaveChanges === "function") {
-            await prevSaveChanges();
-        }
-    };
-
-    // Suoritetaan eristys myös heti käynnistyksessä, jos asiakkaat on jo ladattu muistiin
-    eristaKaikkienKonekortit();
-})();
-</script>
-<!-- ===================================================================== -->
-<!-- LISÄOSA: TALLENNA MUUTOKSET -PAINIKKEEN KORJAUS (ASIAKAS & KONEKORTTI) -->
-<!-- ===================================================================== -->
-<script>
-(function() {
-    let varmistettuIndex = null;
-    let varmistettuClientId = null;
-
-    // 1. Pidetään aina tarkka kirja siitä, minkä asiakkaan kortti on parhaillaan auki
-    const edellinenOpenPanel = window.openPanel;
-    window.openPanel = function(index) {
-        varmistettuIndex = index;
-        if (Array.isArray(asiakkaat) && asiakkaat[index]) {
-            varmistettuClientId = String(asiakkaat[index].id || "");
-        }
-        if (typeof edellinenOpenPanel === "function") {
-            edellinenOpenPanel(index);
-        }
-        // Palautetaan currentIndex varmasti oikeaksi mahdollisten sulkukutsujen jälkeen
-        currentIndex = index;
-    };
-
-    // 2. Apufunktio: Selvittää avoimen asiakkaan luotettavasti kolmella eri tavalla
-    function selvitaAktiivinenAsiakasIndex() {
-        if (typeof currentIndex === "number" && asiakkaat[currentIndex]) {
-            return currentIndex;
-        }
-        if (varmistettuClientId && Array.isArray(asiakkaat)) {
-            const idIdx = asiakkaat.findIndex(c => String(c.id) === varmistettuClientId);
-            if (idIdx !== -1) return idIdx;
-        }
-        if (typeof varmistettuIndex === "number" && asiakkaat[varmistettuIndex]) {
-            return varmistettuIndex;
-        }
-        // Viimeinen varmistus: haetaan avoimen kortin otsikossa ja osoitteessa näkyvän asiakkaan perusteella
-        const nimiEl = document.getElementById('disp-name');
-        const osoiteEl = document.getElementById('disp-address');
-        if (nimiEl && Array.isArray(asiakkaat)) {
-            const nimi = nimiEl.innerText.trim();
-            const osoite = osoiteEl ? osoiteEl.innerText.trim() : "";
-            const matchIdx = asiakkaat.findIndex(c => c.name === nimi && (!osoite || c.address === osoite));
-            if (matchIdx !== -1) return matchIdx;
-        }
-        return null;
-    }
-
-    // 3. Puhdas, suora ja toimintavarma tallennusfunktio (korvaa ketjuuntuneet vanhat funktiot)
-    window.saveChanges = async function() {
-        const idx = selvitaAktiivinenAsiakasIndex();
-        if (idx === null || !asiakkaat[idx]) {
-            showSyncStatus("❌ Virhe: Asiakasta ei tunnistettu, avaa kortti uudelleen", true);
-            return;
-        }
-
-        currentIndex = idx;
-        const a = asiakkaat[idx];
-
-        // --- A) TALLENNETAAN ASIAKASKORTIN TIEDOT (jos asiakaskortti on auki) ---
-        const infoPanel = document.getElementById('info-panel');
-        if (infoPanel && infoPanel.classList.contains('active')) {
-            const notesEl = document.getElementById('edit-notes');
-            const intervalEl = document.getElementById('edit-interval');
-            const groupEl = document.getElementById('edit-group');
-            const dairyEl = document.getElementById('edit-dairy');
-            const shopEl = document.getElementById('edit-shop-ketju');
-            const dynSubEl = document.getElementById('edit-dynamic-sub');
-            const monCheckEl = document.getElementById('edit-monitoring');
-            const monDateEl = document.getElementById('edit-monitoring-date');
-            const srvDateEl = document.getElementById('edit-service-date');
-
-            if (notesEl) a.notes = notesEl.value;
-            if (intervalEl) a.interval = intervalEl.value;
-            if (groupEl) a.group = groupEl.value;
-
-            a.dairy = (a.group === "Tilasäiliö" && dairyEl) ? dairyEl.value : "-";
-            a.shopKetju = (a.group === "Kauppa" && shopEl) ? shopEl.value : "-";
-
-            if (Array.isArray(groupsConfig)) {
-                const gConfig = groupsConfig.find(g => g.id === a.group);
-                if (gConfig && !gConfig.legacyField && gConfig.subLabel && dynSubEl) {
-                    if (!a.customSubValues) a.customSubValues = {};
-                    a.customSubValues[gConfig.id] = dynSubEl.value;
-                }
-            }
-
-            const isMon = monCheckEl ? monCheckEl.checked : false;
-            a.monitoring = isMon;
-            a.monitoringDate = isMon ? ((monDateEl && monDateEl.value) ? monDateEl.value : "-") : "-";
-
-            const srvDate = srvDateEl ? srvDateEl.value : "";
-            if (srvDate) {
-                a.lastService = srvDate;
-                a.isServiced = true;
-            } else {
-                a.lastService = "-";
-                a.isServiced = false;
-            }
-        }
-
-        // --- B) TALLENNETAAN KONEKORTIN TIEDOT (vain jos konekortti on auki ja kuuluu tälle asiakkaalle) ---
-        const mcPanel = document.getElementById('machine-card-panel');
-        if (mcPanel && mcPanel.classList.contains('active')) {
-            const ownerId = mcPanel.dataset.ownerId;
-            if (!ownerId || ownerId === String(a.id)) {
-                if (!a.machineCard || typeof a.machineCard !== "object") {
-                    a.machineCard = {};
-                }
-                // Otetaan talteen mahdolliset HD-valokuvat ennen tekstikenttien päivitystä
-                const vanhatKuvat = Array.isArray(a.machineCard.photos) ? [...a.machineCard.photos] : [];
-                const uusiKonekortti = {};
-                const ohitettavat = new Set(["mc-new-field-name", "mc-new-field-type", "mc-photo-upload"]);
-
-                mcPanel.querySelectorAll('input[id^="mc-"], textarea[id^="mc-"]').forEach(el => {
-                    if (ohitettavat.has(el.id) || el.type === "file") return;
-                    const kenttaAvain = el.id.slice(3);
-                    uusiKonekortti[kenttaAvain] = el.value;
-                });
-
-                if (vanhatKuvat.length > 0) {
-                    uusiKonekortti.photos = vanhatKuvat;
-                }
-                a.machineCard = uusiKonekortti;
-            }
-        }
-
-        // --- C) TALLENNETAAN PAIKALLISMUISTIIN TURVALLISESTI (ei kaadu, vaikka kuvat täyttäisivät selaimen välimuistin) ---
-        try {
-            localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
-        } catch (storageErr) {
-            console.warn("Selaimen välimuisti täynnä (esim. isot kuvat), jatketaan suoraan pilvitallennukseen.");
-        }
-
-        // --- D) PÄIVITETÄÄN KARTTA, SULJETAAN PANEELIT JA LÄHETETÄÄN PILVEEN ---
-        if (typeof renderMarkers === "function") renderMarkers();
-        if (typeof window.closeMachineCard === "function") window.closeMachineCard();
-        if (typeof window.closePanel === "function") window.closePanel();
-
-        varmistettuIndex = null;
-        varmistettuClientId = null;
-
-        if (typeof window.saveSingleClientToCloud === "function") {
-            await window.saveSingleClientToCloud(a);
-        }
-    };
-
-    // Varmistetaan vielä, että asiakaskortin Tallenna muutokset -nappi osoittaa suoraan uuteen funktioon
-    const saveBtn = document.getElementById('btn-save-changes');
-    if (saveBtn) {
-        saveBtn.onclick = function(e) {
-            e.preventDefault();
-            window.saveChanges();
         };
-    }
-})();
-</script>
-<!-- ===================================================================== -->
-<!-- LISÄOSA: VERSIONUMERO V.5.20 & TESTI-BANNERIN POISTO                  -->
-<!-- ===================================================================== -->
-<style>
-    /* Piilotetaan yläpalkin keltainen TESTI-banneri heti sivun latautuessa */
-    .nav-badge {
-        display: none !important;
-    }
-</style>
 
-<script>
-(function() {
-    // 1. Päivitetään selaimen välilehden otsikko
-    document.title = "SFT Asiakaskartta Pro • V.5.20";
+        window.updateCustomerAddress = async function() {
+            if (currentIndex === null) return;
+            if (confirm("Haluatko valita uuden sijainnin suoraan kartalta?\n(Paina 'Peruuta' jos haluat kirjoittaa osoitteen tekstinä)")) {
+                isRelocating = true;
+                document.getElementById('map').classList.add('map-select-active');
+                document.getElementById('btn-edit-address').innerText = "📍 Klikkaa uutta kohtaa kartalta";
+            } else {
+                const osoite = prompt("Anna uusi osoite (esim. Keskustie 5, 61100 Peräseinäjoki):", asiakkaat[currentIndex].address);
+                if (!osoite || !osoite.trim()) return;
 
-    // 2. Poistetaan TESTI-banneri DOM-puusta kokonaan
-    document.querySelectorAll('.nav-badge').forEach(el => el.remove());
+                showSyncStatus("🔍 Haetaan osoitetta...");
+                const loydetty = await etsiSuomalainenOsoite(osoite);
 
-    // 3. Päivitetään Työkalut-valikon alareunan versioteksti
-    document.querySelectorAll('.version-text').forEach(el => {
-        el.innerText = "SFT Asiakaskartta V.5.20 • Suojattu yhteys";
-    });
-})();
-</script>
+                if (loydetty) {
+                    asiakkaat[currentIndex].address = loydetty.address;
+                    asiakkaat[currentIndex].lat = loydetty.lat;
+                    asiakkaat[currentIndex].lon = loydetty.lon;
+                    renderMarkers();
+                    openPanel(currentIndex);
+                    map.flyTo([loydetty.lat, loydetty.lon], 12);
+                    await saveSingleClientToCloud(asiakkaat[currentIndex]);
+                }
+            }
+        };
+    })();
+    </script>
+
     <!-- ===================================================================== -->
-<!-- LISÄOSA: HUOLLON JA KÄYTÖNVALVONNAN SUORITUSNAPPIEN KORJAUS           -->
-<!-- ===================================================================== -->
-<script>
-(function() {
-    let lukittuAsiakasIdx = null;
-    let lukittuAsiakasId = null;
-    let valittuToiminto = ""; // "huolto" tai "kv"
-    let valittuPvm = "";
+    <!-- LISÄOSA: KÄNNYKÄN JA ISON PYSTYSUUNTAISEN KOSKETUSNÄYTÖN SKAALAUS      -->
+    <!-- ===================================================================== -->
+    <style>
+        @media (pointer: coarse), screen and (max-width: 900px), screen and (orientation: portrait) {
+            input[type="text"],
+            input[type="password"],
+            input[type="date"],
+            select,
+            textarea,
+            .nav-select,
+            #search-input {
+                font-size: 16px !important;
+                min-height: 46px !important;
+            }
 
-    // 1. Suomen paikallinen tämänpäiväinen päivämäärä muodossa VVVV-KK-PP
-    function haeTamanPaivanISO() {
-        const nyt = new Date();
-        const v = nyt.getFullYear();
-        const k = String(nyt.getMonth() + 1).padStart(2, '0');
-        const p = String(nyt.getDate()).padStart(2, '0');
-        return `${v}-${k}-${p}`;
-    }
+            .btn, .save-btn, .service-btn, .delete-btn, .nav-btn {
+                min-height: 48px !important;
+                font-size: 15px !important;
+                padding: 12px 16px !important;
+            }
 
-    // 2. Selvittää luotettavasti, kenen asiakkaan tietosivu on auki
-    function haeAvoinAsiakasIndex() {
-        if (lukittuAsiakasId && Array.isArray(asiakkaat)) {
-            const idxById = asiakkaat.findIndex(c => String(c.id) === String(lukittuAsiakasId));
-            if (idxById !== -1) return idxById;
-        }
-        if (typeof currentIndex === "number" && asiakkaat[currentIndex]) {
-            return currentIndex;
-        }
-        if (typeof lukittuAsiakasIdx === "number" && asiakkaat[lukittuAsiakasIdx]) {
-            return lukittuAsiakasIdx;
-        }
-        const nimiEl = document.getElementById('disp-name');
-        const osoiteEl = document.getElementById('disp-address');
-        if (nimiEl && Array.isArray(asiakkaat)) {
-            const nimi = nimiEl.innerText.trim();
-            const osoite = osoiteEl ? osoiteEl.innerText.trim() : "";
-            const matchIdx = asiakkaat.findIndex(c => c.name === nimi && (!osoite || c.address === osoite));
-            if (matchIdx !== -1) return matchIdx;
-        }
-        return null;
-    }
+            .close-btn {
+                width: 42px !important;
+                height: 42px !important;
+                font-size: 24px !important;
+            }
 
-    // 3. Päivittää Huolto- ja Käytönvalvonta-nappien näkyvyyden asiakaskortilla
-    function paivitaSuoritusNappienNakyvyys() {
-        const canEdit = userPerms ? Boolean(userPerms.canEdit) : true;
-        const filterEl = document.getElementById('group-filter');
-        const filterVal = filterEl ? filterEl.value : "Kaikki";
-        const monCheck = document.getElementById('edit-monitoring');
-        const groupSel = document.getElementById('edit-group');
+            .edit-addr-btn, .edit-name-btn {
+                min-height: 38px !important;
+                padding: 8px 12px !important;
+                font-size: 13.5px !important;
+            }
+        }
+
+        @media screen and (min-width: 769px) and (orientation: portrait) {
+            .top-navbar {
+                flex-wrap: wrap;
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .nav-brand { width: auto; }
+            .nav-actions { margin-left: auto; }
+
+            .nav-filters {
+                order: 3;
+                flex-basis: 100%;
+                max-width: 100%;
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 10px;
+            }
+
+            #mobile-controls-toggle { display: none !important; }
+
+            #info-panel {
+                top: 138px;
+                bottom: 84px;
+                width: 480px;
+                right: -520px;
+            }
+
+            #info-panel.active { right: 18px; }
+
+            #stat-counter {
+                left: 18px;
+                right: 18px;
+                bottom: 18px;
+                justify-content: space-between;
+                padding: 10px 16px;
+                border-radius: 16px;
+            }
+
+            .stat-pill {
+                flex: 1;
+                justify-content: center;
+                padding: 8px 12px;
+                font-size: 13.5px;
+            }
+
+            .leaflet-bottom.leaflet-right { bottom: 86px !important; }
+        }
+
+        @media screen and (max-width: 768px) {
+            .top-navbar {
+                top: 8px;
+                left: 8px;
+                right: 8px;
+                padding: 10px 12px;
+                border-radius: 14px;
+            }
+
+            #mobile-controls-toggle {
+                display: inline-flex !important;
+                min-height: 40px !important;
+                padding: 6px 12px !important;
+                font-size: 13px !important;
+            }
+
+            .top-navbar.mobile-collapsed .nav-filters,
+            .top-navbar.mobile-collapsed .nav-actions {
+                display: none !important;
+            }
+
+            #stat-counter {
+                left: 8px;
+                bottom: 10px;
+                padding: 8px 10px;
+                border-radius: 14px;
+                max-width: calc(100vw - 16px);
+            }
+
+            #stat-counter:not(.stat-collapsed) {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                width: calc(100vw - 16px);
+            }
+
+            #stat-counter:not(.stat-collapsed) #stat-mobile-toggle,
+            #stat-counter:not(.stat-collapsed) .stat-total-pill {
+                grid-column: 1 / -1;
+                justify-content: space-between;
+            }
+
+            .stat-pill {
+                justify-content: space-between;
+                padding: 8px 10px;
+                font-size: 12.5px;
+            }
+        }
+    </style>
+
+    <script>
+    (function() {
+        function onkoPystyNaytto() {
+            return window.innerHeight > window.innerWidth || window.innerWidth <= 900;
+        }
+
+        function keskitäKarttaNaytonMukaan(animoi = true) {
+            if (typeof map === 'undefined' || !map) return;
+            const pysty = onkoPystyNaytto();
+            const keskipiste = pysty ? [64.6, 26.0] : [63.68, 25.98];
+            const zoomTaso = (window.innerWidth <= 768) ? 5 : (pysty ? 6 : 7);
+
+            if (animoi) map.flyTo(keskipiste, zoomTaso);
+            else map.setView(keskipiste, zoomTaso);
+        }
+
+        const origResetView = window.resetToDefaultView;
+        window.resetToDefaultView = function() {
+            if (typeof origResetView === 'function') origResetView();
+            keskitäKarttaNaytonMukaan(true);
+        };
+
+        window.addEventListener('resize', () => {
+            const navbar = document.getElementById('top-navbar');
+            if (navbar && window.innerWidth > 768) {
+                navbar.classList.remove('mobile-collapsed');
+            }
+        });
+
+        setTimeout(() => keskitäKarttaNaytonMukaan(false), 300);
+    })();
+    </script>
+
+    <!-- ===================================================================== -->
+    <!-- LISÄOSA: HUOLLON JA KÄYTÖNVALVONNAN SUORITUSNAPIT & TALLENNUS         -->
+    <!-- ===================================================================== -->
+    <script>
+    (function() {
+        let lukittuIdx = null;
+        let lukittuId = null;
+        let kirjausTyyppi = "";
+        let kirjausPvm = "";
+
+        function tamanPaivanSuomiISO() {
+            const nyt = new Date();
+            return `${nyt.getFullYear()}-${String(nyt.getMonth() + 1).padStart(2, '0')}-${String(nyt.getDate()).padStart(2, '0')}`;
+        }
+
+        function etsiAktiivinenIndex() {
+            if (lukittuId && Array.isArray(asiakkaat)) {
+                const i = asiakkaat.findIndex(c => String(c.id) === String(lukittuId));
+                if (i !== -1) return i;
+            }
+            if (typeof currentIndex === "number" && asiakkaat[currentIndex]) return currentIndex;
+            if (typeof lukittuIdx === "number" && asiakkaat[lukittuIdx]) return lukittuIdx;
+
+            const nimiEl = document.getElementById('disp-name');
+            const osoiteEl = document.getElementById('disp-address');
+            if (nimiEl && Array.isArray(asiakkaat)) {
+                const n = nimiEl.innerText.trim();
+                const o = osoiteEl ? osoiteEl.innerText.trim() : "";
+                const m = asiakkaat.findIndex(c => c.name === n && (!o || c.address === o));
+                if (m !== -1) return m;
+            }
+            return null;
+        }
+
+        function paivitaSuoritusNapit() {
+            const canEdit = userPerms ? Boolean(userPerms.canEdit) : true;
+            const filterVal = (document.getElementById('group-filter') || {}).value || "Kaikki";
+            const monCheck = document.getElementById('edit-monitoring');
+            const groupSel = document.getElementById('edit-group');
+            const btnSrv = document.getElementById('btn-mark-service');
+            const btnKv = document.getElementById('btn-mark-kv');
+
+            if (!canEdit) {
+                if (btnSrv) btnSrv.style.display = 'none';
+                if (btnKv) btnKv.style.display = 'none';
+                return;
+            }
+
+            const kvPaalla = (monCheck && monCheck.checked) ||
+                             (groupSel && groupSel.value === "Käytönvalvonta") ||
+                             filterVal === "Käytönvalvonta";
+
+            if (btnSrv) btnSrv.style.display = (filterVal === "Käytönvalvonta") ? 'none' : 'block';
+            if (btnKv) btnKv.style.display = kvPaalla ? 'block' : 'none';
+        }
+
+        const aiempiOpenPanel = window.openPanel;
+        window.openPanel = function(index) {
+            lukittuIdx = index;
+            if (Array.isArray(asiakkaat) && asiakkaat[index]) {
+                lukittuId = String(asiakkaat[index].id || "");
+            }
+            if (typeof aiempiOpenPanel === "function") aiempiOpenPanel(index);
+            currentIndex = index;
+            paivitaSuoritusNapit();
+        };
+
+        const aiempiToggleMon = window.toggleMonitoringSection;
+        window.toggleMonitoringSection = function() {
+            if (typeof aiempiToggleMon === "function") aiempiToggleMon();
+            paivitaSuoritusNapit();
+        };
+
+        const grpEl = document.getElementById('edit-group');
+        if (grpEl) grpEl.addEventListener('change', paivitaSuoritusNapit);
+
+        function kaynnistaSuorittajaKysely(tyyppi, pvm, otsikko, vari) {
+            const idx = etsiAktiivinenIndex();
+            if (idx === null || !asiakkaat[idx]) {
+                showSyncStatus("❌ Asiakasta ei tunnistettu, avaa kortti uudelleen", true);
+                return;
+            }
+            lukittuIdx = idx;
+            lukittuId = String(asiakkaat[idx].id || "");
+            currentIndex = idx;
+            kirjausTyyppi = tyyppi;
+            kirjausPvm = pvm || tamanPaivanSuomiISO();
+
+            if (tyyppi === "kv") {
+                const mc = document.getElementById('edit-monitoring');
+                const md = document.getElementById('edit-monitoring-date');
+                const ms = document.getElementById('monitoring-date-section');
+                if (mc) mc.checked = true;
+                if (ms) ms.style.display = 'block';
+                if (md) md.value = kirjausPvm;
+            } else {
+                const sd = document.getElementById('edit-service-date');
+                if (sd) sd.value = kirjausPvm;
+            }
+
+            if (typeof openTechModal === "function") openTechModal(otsikko, vari);
+        }
 
         const btnService = document.getElementById('btn-mark-service');
-        const btnKv = document.getElementById('btn-mark-kv');
-
-        if (!canEdit) {
-            if (btnService) btnService.style.display = 'none';
-            if (btnKv) btnKv.style.display = 'none';
-            return;
-        }
-
-        const onkoKvAsiakas = (monCheck && monCheck.checked) ||
-                              (groupSel && groupSel.value === "Käytönvalvonta") ||
-                              filterVal === "Käytönvalvonta";
-
-        // Huoltonappi näkyy aina muulloin paitsi pelkässä Käytönvalvonta-suodattimessa
         if (btnService) {
-            btnService.style.display = (filterVal === "Käytönvalvonta") ? 'none' : 'block';
-        }
-        // Käytönvalvontanappi näkyy Käytönvalvonta-suodattimessa SEKÄ aina kun asiakkaalla on käytönvalvonta päällä
-        if (btnKv) {
-            btnKv.style.display = onkoKvAsiakas ? 'block' : 'none';
-        }
-    }
-
-    // Koukataan openPanel ja Käytönvalvonta-ruksi pitämään napit ja asiakas-ID ajan tasalla
-    const edellinenOpenPanel = window.openPanel;
-    window.openPanel = function(index) {
-        lukittuAsiakasIdx = index;
-        if (Array.isArray(asiakkaat) && asiakkaat[index]) {
-            lukittuAsiakasId = String(asiakkaat[index].id || "");
-        }
-        if (typeof edellinenOpenPanel === "function") {
-            edellinenOpenPanel(index);
-        }
-        currentIndex = index;
-        paivitaSuoritusNappienNakyvyys();
-    };
-
-    const edellinenToggleMon = window.toggleMonitoringSection;
-    window.toggleMonitoringSection = function() {
-        if (typeof edellinenToggleMon === "function") {
-            edellinenToggleMon();
-        }
-        paivitaSuoritusNappienNakyvyys();
-    };
-
-    const editGroupEl = document.getElementById('edit-group');
-    if (editGroupEl) {
-        editGroupEl.addEventListener('change', paivitaSuoritusNappienNakyvyys);
-    }
-
-    // 4. Avaa suorittajan valintaikkunan ja lukitsee oikean päivämäärän & asiakkaan
-    function aloitaSuorituksenKirjaus(tyyppi, pvm, otsikko, vari) {
-        const idx = haeAvoinAsiakasIndex();
-        if (idx === null || !asiakkaat[idx]) {
-            showSyncStatus("❌ Asiakasta ei tunnistettu, avaa kortti uudelleen", true);
-            return;
-        }
-        lukittuAsiakasIdx = idx;
-        lukittuAsiakasId = String(asiakkaat[idx].id || "");
-        currentIndex = idx;
-        valittuToiminto = tyyppi;
-        valittuPvm = pvm || haeTamanPaivanISO();
-
-        if (tyyppi === "kv") {
-            const monCheck = document.getElementById('edit-monitoring');
-            const monDate = document.getElementById('edit-monitoring-date');
-            const monSec = document.getElementById('monitoring-date-section');
-            if (monCheck) monCheck.checked = true;
-            if (monSec) monSec.style.display = 'block';
-            if (monDate) monDate.value = valittuPvm;
-        } else {
-            const srvDate = document.getElementById('edit-service-date');
-            if (srvDate) srvDate.value = valittuPvm;
+            btnService.onclick = function(e) {
+                e.preventDefault();
+                kaynnistaSuorittajaKysely("huolto", tamanPaivanSuomiISO(), "Huollon suorittaja", "var(--success)");
+            };
         }
 
-        if (typeof openTechModal === "function") {
-            openTechModal(otsikko, vari);
-        }
-    }
-
-    // 5. Kytketään napit ja päivämääräkentät uuteen logiikkaan
-    const btnMarkService = document.getElementById('btn-mark-service');
-    if (btnMarkService) {
-        btnMarkService.onclick = function(e) {
-            e.preventDefault();
-            const tanaan = haeTamanPaivanISO();
-            aloitaSuorituksenKirjaus("huolto", tanaan, "Huollon suorittaja", "var(--success)");
-        };
-    }
-
-    const btnMarkKv = document.getElementById('btn-mark-kv');
-    if (btnMarkKv) {
-        btnMarkKv.onclick = function(e) {
-            e.preventDefault();
-            const tanaan = haeTamanPaivanISO();
-            aloitaSuorituksenKirjaus("kv", tanaan, "Käytönvalvonnan suorittaja", "var(--purple)");
-        };
-    }
-
-    const srvDateInput = document.getElementById('edit-service-date');
-    if (srvDateInput) {
-        srvDateInput.onchange = function() {
-            if (this.value) {
-                aloitaSuorituksenKirjaus("huolto", this.value, "Huollon suorittaja (kalenteri)", "var(--success)");
-            }
-        };
-    }
-
-    const monDateInput = document.getElementById('edit-monitoring-date');
-    if (monDateInput) {
-        monDateInput.onchange = function() {
-            if (this.value) {
-                aloitaSuorituksenKirjaus("kv", this.value, "Käytönvalvonnan suorittaja (kalenteri)", "var(--purple)");
-            }
-        };
-    }
-
-    // 6. Korvataan confirmTech: päivittää tietosivun, nastan värin, historian ja tallentaa pilveen
-    window.confirmTech = async function(techName) {
-        const suorittaja = String(techName || "").trim();
-        if (!suorittaja) return alert("Kirjoita tai valitse suorittajan nimi!");
-
-        const idx = haeAvoinAsiakasIndex();
-        if (idx === null || !asiakkaat[idx]) {
-            document.getElementById('pro-name-modal').style.display = 'none';
-            showSyncStatus("❌ Virhe: Asiakasta ei löytynyt", true);
-            return;
-        }
-
-        currentIndex = idx;
-        const a = asiakkaat[idx];
-        const pvm = parsiPvmISO(valittuPvm) || haeTamanPaivanISO();
-
-        // Tallennetaan uusi suorittaja nimimuistiin, jos ei vielä ole
-        if (typeof techNames !== "undefined" && Array.isArray(techNames) && !techNames.includes(suorittaja)) {
-            techNames.push(suorittaja);
-            techNames.sort();
-            try { localStorage.setItem(STORAGE_KEY_TECHS, JSON.stringify(techNames)); } catch (e) {}
-        }
-
-        if (!Array.isArray(a.huoltoLoki)) {
-            a.huoltoLoki = [];
-        }
-
-        if (valittuToiminto === "kv") {
-            // --- KÄYTÖNVALVONNAN PÄIVITYS ---
-            a.monitoring = true;
-            a.monitoringDate = pvm;
-
-            const monCheck = document.getElementById('edit-monitoring');
-            const monDate = document.getElementById('edit-monitoring-date');
-            const monSec = document.getElementById('monitoring-date-section');
-            if (monCheck) monCheck.checked = true;
-            if (monSec) monSec.style.display = 'block';
-            if (monDate) monDate.value = pvm;
-
-            a.huoltoLoki.unshift({
-                pvm: pvm,
-                muistiinpano: "Käytönvalvonta - Suorittaja: " + suorittaja,
-                id: Date.now()
-            });
-        } else {
-            // --- MÄÄRÄAIKAISHUOLLON PÄIVITYS ---
-            a.lastService = pvm;
-            a.isServiced = true;
-
-            const srvDate = document.getElementById('edit-service-date');
-            if (srvDate) srvDate.value = pvm;
-
-            // Pidetään myös huoltoväli synkronoituna kortin valinnan kanssa
-            const intervalEl = document.getElementById('edit-interval');
-            if (intervalEl && intervalEl.value) {
-                a.interval = intervalEl.value;
-            }
-
-            a.huoltoLoki.unshift({
-                pvm: pvm,
-                muistiinpano: "Määräaikaishuolto - Suorittaja: " + suorittaja,
-                id: Date.now()
-            });
-        }
-
-        // Suljetaan suorittajan valintaikkuna
-        const modal = document.getElementById('pro-name-modal');
-        if (modal) modal.style.display = 'none';
-
-        // Päivitetään paikallismuisti turvallisesti
-        try {
-            localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat));
-        } catch (storageErr) {}
-
-        // Päivitetään heti karttanastan väri + alareunan tilastopillerit
-        if (typeof renderMarkers === "function") {
-            renderMarkers();
-        }
-
-        // Päivitetään avoinna olevan asiakaskortin huoltohistoria ja päivämääräkentät
-        const tuoreinHuolto = haeTuoreinPvm(a, false);
-        const tuoreinKv = haeTuoreinPvm(a, true);
-        if (document.getElementById('edit-service-date') && tuoreinHuolto) {
-            document.getElementById('edit-service-date').value = tuoreinHuolto;
-        }
-        if (document.getElementById('edit-monitoring-date') && tuoreinKv) {
-            document.getElementById('edit-monitoring-date').value = tuoreinKv;
-        }
-        if (typeof renderHistory === "function") {
-            renderHistory(idx);
-        }
-        paivitaSuoritusNappienNakyvyys();
-
-        // Tallennetaan muutos välittömästi pilveen
-        if (typeof window.saveSingleClientToCloud === "function") {
-            await window.saveSingleClientToCloud(a);
-        }
-    };
-})();
-</script>
-<!-- ===================================================================== -->
-<!-- LISÄOSA: TUOTANTOPALVELIN (API_URL) & HUOLTO-/KV-NAPPIEN VARMISTUS    -->
-<!-- ===================================================================== -->
-<script>
-(function() {
-    // 1. Uusi tuotantopalvelimen osoite
-    const TUOTANTO_API_URL = "https://script.google.com/macros/s/AKfycbwa4OzBYTUT6uFDsa4dy8aBKJsjeYMZ7oR8WZyMBDBYHHwhgt6OYJVclhVpabIg4fj-PA/exec";
-    const VANHA_TESTI_URL = "https://script.google.com/macros/s/AKfycbzfPv7VDP_PFDPUOHaZ0IN8XclVtZjuhFS0NpJDGdqLewNlLIIXRz8kKB7sT4RJ8isuEw/exec";
-    const ACTIVE_API_FLAG = "sft_v5_active_api_url";
-
-    // Käännetään selaimen fetch-kutsut vanhasta testipalvelimesta uuteen tuotantopalvelimeen
-    const alkuperainenFetch = window.fetch.bind(window);
-    window.fetch = function(input, init) {
-        if (typeof input === "string" && input === VANHA_TESTI_URL) {
-            input = TUOTANTO_API_URL;
-        } else if (input && typeof input === "object" && input.url === VANHA_TESTI_URL) {
-            input = new Request(TUOTANTO_API_URL, input);
-        }
-        return alkuperainenFetch(input, init);
-    };
-
-    // Korvataan myös apiCall käyttämään suoraan uutta tuotantopalvelinta
-    window.apiCall = async function(payload) {
-        const res = await alkuperainenFetch(TUOTANTO_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.status === "error" && data.message && data.message.includes("Istunto")) {
-            alert("Istunto on vanhentunut. Kirjaudu sisään uudelleen.");
-            logout(true);
-            throw new Error("Session expired");
-        }
-        return data;
-    };
-
-    // Jos selaimessa on vanhan testipalvelimen istuntoavain, nollataan se kerran automaattisesti
-    if (sessionStorage.getItem(ACTIVE_API_FLAG) !== TUOTANTO_API_URL) {
-        sessionStorage.setItem(ACTIVE_API_FLAG, TUOTANTO_API_URL);
-        if (sessionStorage.getItem(STORAGE_KEY_TOKEN)) {
-            sessionStorage.removeItem(STORAGE_KEY_TOKEN);
-            sessionStorage.removeItem(STORAGE_KEY_PERMS);
-            sessionStorage.removeItem(STORAGE_KEY_USER);
-            localStorage.removeItem(STORAGE_KEY_CLIENTS);
-            location.reload();
-            return;
-        }
-    }
-
-    // 2. Varmistetaan Huolto- ja Käytönvalvonta-suoritusnappien toiminta (tietosivu, nastan väri & historia)
-    let lukittuIdx = null;
-    let lukittuId = null;
-    let kirjausTyyppi = ""; // "huolto" tai "kv"
-    let kirjausPvm = "";
-
-    function tamanPaivanSuomiISO() {
-        const nyt = new Date();
-        return `${nyt.getFullYear()}-${String(nyt.getMonth() + 1).padStart(2, '0')}-${String(nyt.getDate()).padStart(2, '0')}`;
-    }
-
-    function etsiAktiivinenIndex() {
-        if (lukittuId && Array.isArray(asiakkaat)) {
-            const i = asiakkaat.findIndex(c => String(c.id) === String(lukittuId));
-            if (i !== -1) return i;
-        }
-        if (typeof currentIndex === "number" && asiakkaat[currentIndex]) return currentIndex;
-        if (typeof lukittuIdx === "number" && asiakkaat[lukittuIdx]) return lukittuIdx;
-
-        const nimiEl = document.getElementById('disp-name');
-        const osoiteEl = document.getElementById('disp-address');
-        if (nimiEl && Array.isArray(asiakkaat)) {
-            const n = nimiEl.innerText.trim();
-            const o = osoiteEl ? osoiteEl.innerText.trim() : "";
-            const m = asiakkaat.findIndex(c => c.name === n && (!o || c.address === o));
-            if (m !== -1) return m;
-        }
-        return null;
-    }
-
-    function paivitaSuoritusNapit() {
-        const canEdit = userPerms ? Boolean(userPerms.canEdit) : true;
-        const filterVal = (document.getElementById('group-filter') || {}).value || "Kaikki";
-        const monCheck = document.getElementById('edit-monitoring');
-        const groupSel = document.getElementById('edit-group');
-        const btnSrv = document.getElementById('btn-mark-service');
         const btnKv = document.getElementById('btn-mark-kv');
-
-        if (!canEdit) {
-            if (btnSrv) btnSrv.style.display = 'none';
-            if (btnKv) btnKv.style.display = 'none';
-            return;
+        if (btnKv) {
+            btnKv.onclick = function(e) {
+                e.preventDefault();
+                kaynnistaSuorittajaKysely("kv", tamanPaivanSuomiISO(), "Käytönvalvonnan suorittaja", "var(--purple)");
+            };
         }
 
-        const kvPaalla = (monCheck && monCheck.checked) ||
-                         (groupSel && groupSel.value === "Käytönvalvonta") ||
-                         filterVal === "Käytönvalvonta";
-
-        if (btnSrv) btnSrv.style.display = (filterVal === "Käytönvalvonta") ? 'none' : 'block';
-        if (btnKv) btnKv.style.display = kvPaalla ? 'block' : 'none';
-    }
-
-    // Tarkistetaan nastan väri ISO-päivämääristä luotettavasti sekä huollolle että käytönvalvonnalle
-    window.getMarkerColor = function(a) {
-        const currentFilter = (document.getElementById('group-filter') || {}).value || "Kaikki";
-        const tarkistaKV = (currentFilter === "Käytönvalvonta");
-        const tuoreinISO = haeTuoreinPvm(a, tarkistaKV);
-
-        if (!tuoreinISO) return 'blue';
-        const osat = tuoreinISO.split('-');
-        const tuorein = new Date(parseInt(osat[0], 10), parseInt(osat[1], 10) - 1, parseInt(osat[2], 10));
-        if (isNaN(tuorein.getTime())) return 'blue';
-
-        const nyt = new Date();
-        const tanaan = new Date(nyt.getFullYear(), nyt.getMonth(), nyt.getDate());
-        const interval = tarkistaKV ? 6 : parseInt(a.interval || 12, 10);
-
-        const seuraava = new Date(tuorein);
-        seuraava.setMonth(seuraava.getMonth() + interval);
-
-        const varoitus = new Date(seuraava);
-        varoitus.setMonth(varoitus.getMonth() - 2);
-
-        if (tanaan >= seuraava) return 'red';
-        if (tanaan >= varoitus) return 'yellow';
-        return 'green';
-    };
-
-    const aiempiOpenPanel = window.openPanel;
-    window.openPanel = function(index) {
-        lukittuIdx = index;
-        if (Array.isArray(asiakkaat) && asiakkaat[index]) {
-            lukittuId = String(asiakkaat[index].id || "");
-        }
-        if (typeof aiempiOpenPanel === "function") aiempiOpenPanel(index);
-        currentIndex = index;
-        paivitaSuoritusNapit();
-    };
-
-    const aiempiToggleMon = window.toggleMonitoringSection;
-    window.toggleMonitoringSection = function() {
-        if (typeof aiempiToggleMon === "function") aiempiToggleMon();
-        paivitaSuoritusNapit();
-    };
-
-    const grpEl = document.getElementById('edit-group');
-    if (grpEl) grpEl.addEventListener('change', paivitaSuoritusNapit);
-
-    function kaynnistaSuorittajaKysely(tyyppi, pvm, otsikko, vari) {
-        const idx = etsiAktiivinenIndex();
-        if (idx === null || !asiakkaat[idx]) {
-            showSyncStatus("❌ Asiakasta ei tunnistettu, avaa kortti uudelleen", true);
-            return;
-        }
-        lukittuIdx = idx;
-        lukittuId = String(asiakkaat[idx].id || "");
-        currentIndex = idx;
-        kirjausTyyppi = tyyppi;
-        kirjausPvm = pvm || tamanPaivanSuomiISO();
-
-        if (tyyppi === "kv") {
-            const mc = document.getElementById('edit-monitoring');
-            const md = document.getElementById('edit-monitoring-date');
-            const ms = document.getElementById('monitoring-date-section');
-            if (mc) mc.checked = true;
-            if (ms) ms.style.display = 'block';
-            if (md) md.value = kirjausPvm;
-        } else {
-            const sd = document.getElementById('edit-service-date');
-            if (sd) sd.value = kirjausPvm;
+        const srvInp = document.getElementById('edit-service-date');
+        if (srvInp) {
+            srvInp.onchange = function() {
+                if (this.value) kaynnistaSuorittajaKysely("huolto", this.value, "Huollon suorittaja (kalenteri)", "var(--success)");
+            };
         }
 
-        if (typeof openTechModal === "function") openTechModal(otsikko, vari);
-    }
+        const monInp = document.getElementById('edit-monitoring-date');
+        if (monInp) {
+            monInp.onchange = function() {
+                if (this.value) kaynnistaSuorittajaKysely("kv", this.value, "Käytönvalvonnan suorittaja (kalenteri)", "var(--purple)");
+            };
+        }
 
-    const btnService = document.getElementById('btn-mark-service');
-    if (btnService) {
-        btnService.onclick = function(e) {
-            e.preventDefault();
-            kaynnistaSuorittajaKysely("huolto", tamanPaivanSuomiISO(), "Huollon suorittaja", "var(--success)");
-        };
-    }
+        window.confirmTech = async function(techName) {
+            const nimi = String(techName || "").trim();
+            if (!nimi) return alert("Kirjoita tai valitse suorittajan nimi!");
 
-    const btnKv = document.getElementById('btn-mark-kv');
-    if (btnKv) {
-        btnKv.onclick = function(e) {
-            e.preventDefault();
-            kaynnistaSuorittajaKysely("kv", tamanPaivanSuomiISO(), "Käytönvalvonnan suorittaja", "var(--purple)");
-        };
-    }
+            const idx = etsiAktiivinenIndex();
+            if (idx === null || !asiakkaat[idx]) {
+                document.getElementById('pro-name-modal').style.display = 'none';
+                showSyncStatus("❌ Virhe: Asiakasta ei löytynyt", true);
+                return;
+            }
 
-    const srvInp = document.getElementById('edit-service-date');
-    if (srvInp) {
-        srvInp.onchange = function() {
-            if (this.value) kaynnistaSuorittajaKysely("huolto", this.value, "Huollon suorittaja (kalenteri)", "var(--success)");
-        };
-    }
+            currentIndex = idx;
+            const a = asiakkaat[idx];
+            const pvm = parsiPvmISO(kirjausPvm) || tamanPaivanSuomiISO();
 
-    const monInp = document.getElementById('edit-monitoring-date');
-    if (monInp) {
-        monInp.onchange = function() {
-            if (this.value) kaynnistaSuorittajaKysely("kv", this.value, "Käytönvalvonnan suorittaja (kalenteri)", "var(--purple)");
-        };
-    }
+            if (typeof techNames !== "undefined" && Array.isArray(techNames) && !techNames.includes(nimi)) {
+                techNames.push(nimi);
+                techNames.sort();
+                try { localStorage.setItem(STORAGE_KEY_TECHS, JSON.stringify(techNames)); } catch (e) {}
+            }
 
-    window.confirmTech = async function(techName) {
-        const nimi = String(techName || "").trim();
-        if (!nimi) return alert("Kirjoita tai valitse suorittajan nimi!");
+            if (!Array.isArray(a.huoltoLoki)) a.huoltoLoki = [];
 
-        const idx = etsiAktiivinenIndex();
-        if (idx === null || !asiakkaat[idx]) {
+            if (kirjausTyyppi === "kv") {
+                a.monitoring = true;
+                a.monitoringDate = pvm;
+                const mc = document.getElementById('edit-monitoring');
+                const md = document.getElementById('edit-monitoring-date');
+                const ms = document.getElementById('monitoring-date-section');
+                if (mc) mc.checked = true;
+                if (ms) ms.style.display = 'block';
+                if (md) md.value = pvm;
+
+                a.huoltoLoki.unshift({
+                    pvm: pvm,
+                    muistiinpano: "Käytönvalvonta - Suorittaja: " + nimi,
+                    id: Date.now()
+                });
+            } else {
+                a.lastService = pvm;
+                a.isServiced = true;
+                const sd = document.getElementById('edit-service-date');
+                if (sd) sd.value = pvm;
+                const intEl = document.getElementById('edit-interval');
+                if (intEl && intEl.value) a.interval = intEl.value;
+
+                a.huoltoLoki.unshift({
+                    pvm: pvm,
+                    muistiinpano: "Määräaikaishuolto - Suorittaja: " + nimi,
+                    id: Date.now()
+                });
+            }
+
             document.getElementById('pro-name-modal').style.display = 'none';
-            showSyncStatus("❌ Virhe: Asiakasta ei löytynyt", true);
-            return;
-        }
+            try { localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat)); } catch (e) {}
 
-        currentIndex = idx;
-        const a = asiakkaat[idx];
-        const pvm = parsiPvmISO(kirjausPvm) || tamanPaivanSuomiISO();
+            if (typeof renderMarkers === "function") renderMarkers();
+            if (typeof renderHistory === "function") renderHistory(idx);
+            paivitaSuoritusNapit();
 
-        if (typeof techNames !== "undefined" && Array.isArray(techNames) && !techNames.includes(nimi)) {
-            techNames.push(nimi);
-            techNames.sort();
-            try { localStorage.setItem(STORAGE_KEY_TECHS, JSON.stringify(techNames)); } catch (e) {}
-        }
-
-        if (!Array.isArray(a.huoltoLoki)) a.huoltoLoki = [];
-
-        if (kirjausTyyppi === "kv") {
-            a.monitoring = true;
-            a.monitoringDate = pvm;
-            const mc = document.getElementById('edit-monitoring');
-            const md = document.getElementById('edit-monitoring-date');
-            const ms = document.getElementById('monitoring-date-section');
-            if (mc) mc.checked = true;
-            if (ms) ms.style.display = 'block';
-            if (md) md.value = pvm;
-
-            a.huoltoLoki.unshift({
-                pvm: pvm,
-                muistiinpano: "Käytönvalvonta - Suorittaja: " + nimi,
-                id: Date.now()
-            });
-        } else {
-            a.lastService = pvm;
-            a.isServiced = true;
-            const sd = document.getElementById('edit-service-date');
-            if (sd) sd.value = pvm;
-            const intEl = document.getElementById('edit-interval');
-            if (intEl && intEl.value) a.interval = intEl.value;
-
-            a.huoltoLoki.unshift({
-                pvm: pvm,
-                muistiinpano: "Määräaikaishuolto - Suorittaja: " + nimi,
-                id: Date.now()
-            });
-        }
-
-        document.getElementById('pro-name-modal').style.display = 'none';
-
-        try { localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(asiakkaat)); } catch (e) {}
-
-        if (typeof renderMarkers === "function") renderMarkers();
-        if (typeof renderHistory === "function") renderHistory(idx);
-        paivitaSuoritusNapit();
-
-        if (typeof window.saveSingleClientToCloud === "function") {
-            await window.saveSingleClientToCloud(a);
-        }
-    };
-})();
-</script>
+            if (typeof window.saveSingleClientToCloud === "function") {
+                await window.saveSingleClientToCloud(a);
+            }
+        };
+    })();
+    </script>
 </body>
 </html>
